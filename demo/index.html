@@ -81,7 +81,7 @@
     }
     .softkey {
       border: 1px solid var(--line); border-radius: 100px;
-      background: var(--panel); color: var(--muted); padding: .45cqw 1.5cqw;
+      background: var(--panel); color: var(--muted); padding: .7cqw 2cqw;
       font: inherit; line-height: 1.2; white-space: nowrap;
     }
     .battery { justify-self: end; font-size: 2.9cqw; font-variant-numeric: tabular-nums; }
@@ -100,7 +100,7 @@
     .softkeys {
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); justify-items: center; padding: 0 4cqw;
       border-top: 1px solid var(--line); background: var(--mantle);
-      font-size: 2.65cqw;
+      font-size: 3.15cqw;
     }
     button { cursor: pointer; touch-action: manipulation; }
     button[data-key="b"] { user-select: none; }
@@ -109,17 +109,21 @@
     .softkey[data-key="b"] { color: var(--fg); border-color: var(--accent); }
     .softkey:hover { color: var(--fg); border-color: var(--focus); }
     .tile:hover, .row:hover { border-color: var(--focus); }
-    .arrows button:not(:disabled):hover { color: var(--fg); background: var(--panel); border-radius: 100px; }
+    .arrows button:not(:disabled):hover { color: var(--fg); box-shadow: inset 0 0 0 1px var(--focus); }
     [hidden] { display: none !important; }
-    .arrows { position: absolute; right: 1.4%; inset-block: 0; z-index: 1; }
+    .arrows { position: absolute; right: 1.56cqw; inset-block: 0; z-index: 1; }
     .arrows button {
-      position: absolute; right: 0; transform: translateY(-50%);
-      border: 0; background: transparent; color: var(--muted);
-      font-size: 3.2cqw; padding: 1.3cqw .6cqw; line-height: 1;
+      position: absolute; right: 0; transform: translateY(-50%); display: grid; place-items: center;
+      width: 5.6cqw; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%;
+      background: var(--panel); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line);
     }
-    .arrows [data-key="up"] { top: 33%; }
-    .arrows [data-key="down"] { top: 69%; }
-    .arrows button:disabled { opacity: .55; }
+    .arrows svg {
+      width: 100%; height: 100%; fill: none; stroke: currentColor;
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .arrows [data-key="up"] { top: 32.1%; }
+    .arrows [data-key="down"] { top: 69.6%; }
+    .arrows button:disabled { background: transparent; color: var(--line); }
     .menu, .settings, .edit-list, .custom { margin: 0 9%; }
     #content.enter > :first-child { animation: screen-enter .18s ease-out; }
     @keyframes screen-enter { from { opacity: .55; } to { opacity: 1; } }
@@ -145,7 +149,8 @@
     .row { display: flex; justify-content: space-between; align-items: center; gap: 1cqw; text-align: left; min-height: 9.7cqw; padding: 1.3cqw 3.6cqw; }
     .row span { min-width: 0; color: var(--muted); }
     .row span:last-child { text-align: right; }
-    .settings { gap: 1.1cqw; font-size: 3.1cqw; }
+    .settings { gap: 1.1cqw; font-size: 3.7cqw; }
+    .edit-list { font-size: 3.7cqw; }
     .settings .row { min-height: 7cqw; padding-block: .7cqw; }
     .setting-name, .alarm-status { display: inline-flex; align-items: center; gap: 1.4cqw; }
     .row .setting-name { color: var(--fg); }
@@ -161,9 +166,9 @@
     .alarm-editor .wheels > span { font-size: 9cqw; padding-bottom: 3.5cqw; color: var(--accent); }
     .alarm-editor[data-enabled="false"] .wheels { opacity: .4; filter: grayscale(1); }
     .alarm-editor[data-enabled="true"] .wheel.selected { box-shadow: inset 0 0 0 1px var(--accent), 0 0 3cqw -.8cqw var(--accent); }
-    .alarm-switch { min-height: 8cqw; padding: 1cqw 3.4cqw; font-size: 3.4cqw; cursor: pointer; }
+    .alarm-switch { min-height: 8cqw; padding: 1cqw 3.4cqw; font-size: 3.7cqw; cursor: pointer; }
     .alarm-switch .setting-name .header-icon { width: 4cqw; height: 4cqw; }
-    .alarm-switch .state { display: inline-flex; align-items: center; gap: 2cqw; color: var(--muted); font-size: 3cqw; }
+    .alarm-switch .state { display: inline-flex; align-items: center; gap: 2cqw; color: var(--muted); font-size: 3.4cqw; }
     .alarm-switch[aria-checked="true"] .state { color: var(--fg); }
     .switch { position: relative; width: 9.6cqw; height: 4.8cqw; border-radius: 100px; background: var(--line); transition: background .2s; }
     .switch::after {
@@ -172,7 +177,7 @@
     }
     .alarm-switch[aria-checked="true"] .switch { background: var(--accent); }
     .alarm-switch[aria-checked="true"] .switch::after { translate: 4.8cqw 0; background: var(--bg); }
-    .alarm-hint { display: flex; justify-content: center; align-items: center; gap: 1.6cqw; color: var(--muted); font-size: 2.9cqw; }
+    .alarm-hint { display: flex; justify-content: center; align-items: center; gap: 1.6cqw; color: var(--muted); font-size: 3.4cqw; }
     .alarm-hint strong { color: var(--fg); font-weight: 600; }
     .alarm-hint .header-icon { width: 3.2cqw; height: 3.2cqw; }
     .alarm-status { justify-self: center; font-size: 3.2cqw; color: var(--muted); }
@@ -192,13 +197,13 @@
     }
     .coffee-copy { display: grid; gap: 1cqw; text-align: center; }
     .coffee-copy strong { font-size: 4.5cqw; }
-    .coffee-copy p { margin: 0; font-size: 3.1cqw; color: var(--muted); }
+    .coffee-copy p { margin: 0; font-size: 3.4cqw; color: var(--muted); }
     .coffee-art { width: 25cqw; margin: auto; }
     .coffee-art .steam { animation: steam 2s ease-in-out infinite alternate; }
     @keyframes steam { from { opacity: .6; transform: translateY(0); } to { opacity: 1; transform: translateY(-2px); } }
-    .coffee-code { display: grid; gap: 1cqw; margin: 0; text-align: center; font-size: 2.8cqw; }
+    .coffee-code { display: grid; gap: 1cqw; margin: 0; text-align: center; font-size: 3.4cqw; }
     .coffee-code svg { width: 37cqw; height: auto; display: block; border: 1px solid var(--line); }
-    .coffee-url { max-width: 86%; color: var(--accent); font-size: 2.5cqw; overflow-wrap: anywhere; text-align: center; }
+    .coffee-url { max-width: 86%; color: var(--accent); font-size: 3.4cqw; overflow-wrap: anywhere; text-align: center; }
     /* Centers match the device buttons (31.2%, 50%, 68.7% of the scene) in screen coordinates. */
     .softkeys { position: relative; }
     .softkey { position: absolute; top: 50%; transform: translate(-50%, -50%); }
@@ -206,13 +211,13 @@
     .softkey[data-key="b"] { left: 50%; }
     .softkey[data-key="c"] { left: 80.82%; }
     .wheels > span { color: var(--muted); font-size: 7cqw; padding-bottom: 4cqw; }
-    .field { display: grid; gap: 1cqw; text-align: center; color: var(--muted); font-size: 3.1cqw; }
+    .field { display: grid; gap: 1cqw; text-align: center; color: var(--muted); font-size: 3.4cqw; }
     .wheel { display: grid; grid-template-rows: 1fr 1.2fr 1fr; height: 32cqw; font-variant-numeric: tabular-nums; }
     .wheel button { padding: 0; border: 0; border-radius: inherit; background: transparent; color: var(--muted); font: inherit; font-size: 6.2cqw; }
     .wheel button:hover { color: var(--fg); background: var(--line); }
     .wheel .wheel-current { color: var(--fg); font-size: 8.2cqw; }
     .field:has(.selected) { color: var(--fg); }
-    .session-summary { text-align: center; border: 1px solid var(--accent); border-radius: 1.3cqw; padding: .75cqw; font-size: 2.8cqw; background: var(--mantle); }
+    .session-summary { text-align: center; border: 1px solid var(--accent); border-radius: 1.3cqw; padding: .75cqw; font-size: 3.7cqw; background: var(--mantle); }
     @property --sweep { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
     .dial {
       position: relative; justify-self: center; width: 54cqw; aspect-ratio: 1;
@@ -258,7 +263,7 @@
     .pause-status {
       display: inline-flex; align-items: center; justify-self: center; gap: 1cqw;
       margin-top: 1cqw; padding: .5cqw 1.8cqw; border: 1px solid var(--line);
-      border-radius: 100px; color: var(--fg); background: var(--mantle); font-size: 3cqw;
+      border-radius: 100px; color: var(--fg); background: var(--mantle); font-size: 3.15cqw;
     }
     .pause-status .header-icon { width: 3.4cqw; height: 3.4cqw; }
     .dial[data-simple] .value { font-size: 16cqw; }
@@ -335,8 +340,8 @@
         </header>
         <div id="content"></div>
         <div class="arrows">
-          <button type="button" data-key="up" aria-label="Up">▲</button>
-          <button type="button" data-key="down" aria-label="Down">▼</button>
+          <button type="button" data-key="up" aria-label="Up"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 11l4-4 4 4"/></svg></button>
+          <button type="button" data-key="down" aria-label="Down"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 7l4 4 4-4"/></svg></button>
         </div>
         <div class="softkeys">
           <button type="button" class="softkey" data-key="a"></button>
@@ -819,7 +824,7 @@
                 <path class="steam" d="M51 42q-6-5 0-9t0-9M62 42q-6-5 0-9t0-9" fill="none" stroke="var(--cool)" stroke-width="3" stroke-linecap="round"/>
                 <path d="M84 28q-5-5-8-1t8 11q11-7 8-11t-8 1z" fill="var(--rose)"/>
                 <path d="M29 28v9m-4.5-4.5h9M94 46v8m-4-4h8" stroke="var(--focus)" stroke-width="2" stroke-linecap="round"/>
-              </svg><strong>Fuel The Focus</strong><p>Enjoying TuftPulse? A Coffee Helps Keep It Going.</p></div>
+              </svg><strong>Fuel The Focus</strong><p>Enjoying TuftPulse?<br>A Coffee Helps<br>Keep It Going.</p></div>
               <figure class="coffee-code"><svg viewBox="0 0 37 37" shape-rendering="crispEdges" role="img" aria-label="QR code for https://buymeacoffee.com/georgiosnikitas">
                 <path fill="#fff" d="M0 0h37v37H0z"/><path fill="#000" d="${coffeeQr}"/>
               </svg><figcaption>Scan To Buy A Coffee</figcaption></figure>

@@ -1,10 +1,13 @@
 import copy
+import math
 import os
 import runpy
+import struct
 import sys
 import tempfile
 import time
 import unittest
+import zlib
 from unittest.mock import patch
 
 
@@ -15,7 +18,7 @@ from tuftpulse_model import (
     ALARM_MS, App, PreferenceStore, alarm_time, defaults, duration_text,
     time_text, valid_preferences,
 )
-from tuftpulse_ui import Renderer
+from tuftpulse_ui import Renderer, bell_tilt
 
 
 class Clock:
@@ -428,6 +431,10 @@ class FakeBadge:
 
 
 class DeviceTests(unittest.TestCase):
+    # Characters Mona Sans, the device font, has no glyph for; they would draw as nothing.
+    MISSING_GLYPHS = set("\u25cf\u25cb\u25b2\u25bc\u203a\u2022\u2713\u2192")
+    MIN_TEXT_SIZE = 10
+
     def setUp(self):
         self.clock = Clock()
         self.app = App(self.clock, Store())
@@ -444,6 +451,45 @@ class DeviceTests(unittest.TestCase):
         self.badge.up = set(released)
         self.badge.holding = set(held)
         self.controller.update()
+        for op in self.screen.operations:
+            if op[0] == "text":
+                self.assertFalse(self.MISSING_GLYPHS & set(op[1]), "no glyph to draw " + repr(op[1]))
+                self.assertGreaterEqual(op[4], self.MIN_TEXT_SIZE, repr(op[1]) + " is too small")
+
+    def texts(self):
+        return [op[1] for op in self.screen.operations if op[0] == "text"]
+
+    def shapes(self, kind):
+        return [op[1][1] for op in self.screen.operations
+                if op[0] == "shape" and op[1][0] == kind]
+
+    def bells(self):
+        """Start and end angles of the bell icons drawn in the last frame."""
+        return [args[4:] for args in self.shapes("arc") if args[2:4] == (3.5, 4.5)]
+
+    def arrow_buttons(self):
+        """The (kind, arguments, pen) shapes of the up and the down button in the last frame."""
+        shapes = [(op[1][0], op[1][1], op[2]) for op in self.screen.operations
+                  if op[0] == "shape" and op[1][1][0] >= 296]
+        return ([s for s in shapes if s[1][1] < 120], [s for s in shapes if s[1][1] > 120])
+
+    def assert_dimmed_arrows(self):
+        for button in self.arrow_buttons():
+            self.assertEqual([kind for kind, _, _ in button], ["arc", "line", "line", "circle"])
+            self.assertEqual({pen for _, _, pen in button}, {self.renderer.p["line"]})
+
+    def seconds_pill(self):
+        """The Show Seconds value in the last frame: its words and its filled and hollow dot counts."""
+        top = 29 + 2 * 26
+
+        def in_row(y):
+            return top <= y < top + 23
+
+        words = [op[1] for op in self.screen.operations
+                 if op[0] == "text" and op[2] > 150 and in_row(op[3])]
+        filled = [a for a in self.shapes("circle") if a[0] > 150 and in_row(a[1])]
+        hollow = [a for a in self.shapes("arc") if a[0] > 150 and in_row(a[1])]
+        return words, len(filled), len(hollow)
 
     def test_b_hold_short_long_and_session_change(self):
         self.frame(pressed=("b",))
@@ -504,63 +550,204 @@ class DeviceTests(unittest.TestCase):
         self.assertEqual(self.badge.level, 0)
 
     def test_render_all_screens_and_alarm_states(self):
-        def texts():
-            return [op[1] for op in self.screen.operations if op[0] == "text"]
-
         self.frame()
-        self.assertIn("Timer Presets", texts())
+        self.assertIn("Timer Presets", self.texts())
         self.app.page = "settings"
         self.app.prefs["theme"] = "latte"
         self.frame()
-        self.assertIn("Buy Me A Coffee", texts())
-        self.assertIn("On \u25cf", texts())
+        self.assertIn("Buy Me A Coffee", self.texts())
+        self.assertEqual(self.seconds_pill(), (["On"], 1, 0))
         self.app.prefs["seconds"] = False
         self.frame()
-        self.assertIn("\u25cb Off", texts())
+        self.assertEqual(self.seconds_pill(), (["Off"], 0, 1))
         self.app.prefs["seconds"] = True
         self.app.page = "edit"
         self.frame()
-        self.assertIn("Edit Presets", texts())
+        self.assertIn("Edit Presets", self.texts())
         self.app.open_duration("custom", 0)
         self.app.time_error = True
         self.frame()
-        self.assertIn("Set A Duration Above Zero", texts())
+        self.assertIn("Set A Duration Above Zero", self.texts())
         self.app.page = "preset-duration"
         self.frame()
-        self.assertIn("Sprint Duration", texts())
+        self.assertIn("Sprint Duration", self.texts())
         self.app.page = "clock-alarm"
         self.app.values = [12, 34]
         self.app.field = 2
         self.app.alarm_enabled = False
         self.frame()
-        self.assertIn("Alarm Off", texts())
+        self.assertIn("Alarm Off", self.texts())
         self.app.alarm_enabled = True
         self.frame()
-        self.assertTrue(any("Daily At 12:34" in text for text in texts()))
-        self.assertNotIn("Runs While App Is Open", texts())
+        self.assertTrue(any("Daily At 12:34" in text for text in self.texts()))
+        self.assertNotIn("Runs While App Is Open", self.texts())
         self.app.page = "coffee"
         self.frame()
-        self.assertIn("Scan To Buy A Coffee", texts())
-        self.assertIn("Keep It Going.", texts())
-        self.assertIn("https://buymeacoffee.com/georgiosnikitas", texts())
+        self.assertIn("Scan To Buy A Coffee", self.texts())
+        self.assertIn("https://buymeacoffee.com/georgiosnikitas", self.texts())
         self.assertGreater(sum(op[0] == "rectangle" for op in self.screen.operations), 300)
         self.app.page = "clock"
         self.app.prefs["clock_alarm"] = {"minute": 754, "last_day": None}
         self.frame()
-        self.assertIn("Alarm Ringing", texts())
+        self.assertIn("Alarm Ringing", self.texts())
         self.app.start("Focus", 60, self.clock.ticks)
         self.frame()
-        self.assertIn("01:00", texts())
+        self.assertIn("01:00", self.texts())
         self.app.prefs["seconds"] = False
         self.frame()
-        self.assertIn("Min Left", texts())
+        self.assertIn("Min Left", self.texts())
         self.app.press("b", self.clock.ticks)
         self.frame()
-        self.assertIn("Paused", texts())
+        self.assertIn("Paused", self.texts())
         self.app.press("b", self.clock.ticks)
         self.frame(advance=60000)
-        self.assertIn("Session Complete", texts())
-        self.assertIn("+1m Focus", texts())
+        self.assertIn("Session Complete", self.texts())
+        self.assertIn("+1m Focus", self.texts())
+        self.app.warning = "Could Not Save Settings"
+        self.frame()
+        self.assertIn("Could Not Save Settings", self.texts())
+
+    def test_label_returns_its_width_and_can_centre_capitals_on_y(self):
+        self.screen.operations = []
+        width = self.renderer.label("Alarm", 20, 100, 12)
+        self.assertAlmostEqual(width, self.screen.measure_text("Alarm", 12)[0])
+        self.renderer.label("Alarm", 20, 100, 12, middle=True)
+        self.assertEqual(self.screen.operations,
+                         [("text", "Alarm", 20, 100, 12), ("text", "Alarm", 20, 92, 12)])
+        self.renderer.label("Deep Work Session", 20, 100, 16, max_width=100)
+        size = self.screen.operations[-1][4]
+        self.assertLess(size, 16)
+        self.assertLessEqual(self.screen.measure_text("Deep Work Session", size)[0], 100)
+
+    def test_launcher_icon_is_a_single_chunk_24px_rgba_png(self):
+        # The stock menu decodes every app icon at boot, and the badge's PNG
+        # decoder rejects a small PNG split over several IDAT chunks, which
+        # stops the menu from starting.
+        path = os.path.join(os.path.dirname(__file__), "..", "tuftpulse", "icon.png")
+        with open(path, "rb") as icon:
+            data = icon.read()
+        self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+        kinds, position = [], 8
+        while position < len(data):
+            length, kind = struct.unpack(">I4s", data[position:position + 8])
+            body = data[position + 8:position + 8 + length]
+            (crc,) = struct.unpack(">I", data[position + 8 + length:position + 12 + length])
+            self.assertEqual(zlib.crc32(kind + body), crc)
+            if kind == b"IHDR":
+                self.assertEqual(struct.unpack(">IIBBBBB", body), (24, 24, 8, 6, 0, 0, 0))
+            kinds.append(kind)
+            position += 12 + length
+        self.assertEqual((kinds[0], kinds[-1]), (b"IHDR", b"IEND"))
+        self.assertEqual(kinds.count(b"IDAT"), 1)
+
+    def test_bell_tilt_shakes_then_rests_every_two_seconds(self):
+        self.assertEqual(bell_tilt(0), 0)
+        self.assertAlmostEqual(bell_tilt(60), 2.1875)
+        self.assertAlmostEqual(bell_tilt(120), 7)
+        for elapsed, degrees in ((240, 14), (440, -14), (640, 14), (840, -14)):
+            self.assertEqual(bell_tilt(elapsed), degrees)
+        for elapsed in (1100, 1500, 1999):
+            self.assertEqual(bell_tilt(elapsed), 0)
+        self.assertEqual(bell_tilt(2240), bell_tilt(240))
+
+    def test_clock_draws_a_bell_only_while_an_alarm_is_set_and_shakes_it_when_ringing(self):
+        rose = self.renderer.p["rose"]
+
+        def ringing_pills():
+            return [op for op in self.screen.operations if op[0] == "shape"
+                    and op[1][0] == "rounded_rectangle" and op[2] == rose]
+
+        self.app.page = "clock"
+        self.frame()
+        self.assertEqual(self.bells(), [])
+        self.assertFalse([text for text in self.texts() if text.startswith("Alarm")])
+        self.app.prefs["clock_alarm"] = {"minute": 8 * 60, "last_day": None}
+        self.frame()
+        self.assertEqual(self.bells(), [(270, 450)])
+        self.assertIn("Alarm 08:00", self.texts())
+        self.assertEqual(ringing_pills(), [])
+        self.app.prefs["clock_alarm"] = {"minute": 754, "last_day": None}
+        self.frame()
+        self.assertIn("Alarm Ringing", self.texts())
+        self.assertEqual(len(ringing_pills()), 1)
+        self.assertEqual(self.bells(), [(270, 450)])
+        self.frame(advance=240)
+        self.assertEqual(self.bells(), [(284, 464)])
+        self.frame(advance=200)
+        self.assertEqual(self.bells(), [(256, 436)])
+        self.frame(advance=ALARM_MS)
+        self.assertEqual(self.bells(), [(270, 450)])
+        self.assertEqual(ringing_pills(), [])
+
+    def test_arrow_buttons_are_equal_circles_with_chevrons_pointing_up_and_down(self):
+        self.frame()
+        up, down = self.arrow_buttons()
+        for button, direction, centre in ((up, -1, 77), (down, 1, 167)):
+            with self.subTest(direction=direction):
+                self.assertEqual([kind for kind, _, _ in button],
+                                 ["circle", "circle", "line", "line", "circle"])
+                self.assertEqual([args[2] for kind, args, _ in button if kind == "circle"], [9, 8, 0.9])
+                (x1, base, x2, tip, _), (x3, y3, x4, base2, _) = [
+                    args for kind, args, _ in button if kind == "line"]
+                self.assertEqual((x3, y3, base2), (x2, tip, base))
+                self.assertEqual((tip - base) * direction, 4)
+                self.assertEqual(x4 - x1, 8)
+                for x, y in ((x1, base), (x2, tip), (x4, base2)):
+                    self.assertLess(math.hypot(x - 306, y - centre), 8)
+
+    def test_arrow_buttons_are_dimmed_rings_where_they_do_nothing(self):
+        self.app.page = "clock"
+        self.frame()
+        self.assert_dimmed_arrows()
+        self.app.start("Focus", 60, self.clock.ticks)
+        self.frame()
+        self.assert_dimmed_arrows()
+        self.frame(advance=60000)
+        self.assertEqual(self.app.page, "done")
+        self.assert_dimmed_arrows()
+
+    def test_alarm_switch_stays_inside_its_row_in_both_states(self):
+        self.app.page = "clock-alarm"
+        self.app.values = [12, 34]
+        for enabled in (True, False):
+            with self.subTest(enabled=enabled):
+                self.app.alarm_enabled = enabled
+                self.frame()
+                in_row = [a for a in self.shapes("rounded_rectangle") if 140 <= a[1] <= 180]
+                row_x, row_y, row_w, row_h, _ = max(in_row, key=lambda a: a[2])
+                track_x, track_y, track_w, track_h, _ = min(in_row, key=lambda a: a[2])
+                knob_x, knob_y, knob_r = max(
+                    (a for a in self.shapes("circle")
+                     if track_x <= a[0] <= track_x + track_w and track_y <= a[1] <= track_y + track_h),
+                    key=lambda a: a[2])
+                self.assertGreater(track_x, row_x)
+                self.assertLess(track_x + track_w, row_x + row_w)
+                self.assertGreater(track_y, row_y)
+                self.assertLess(track_y + track_h, row_y + row_h)
+                self.assertGreaterEqual(knob_x - knob_r, track_x)
+                self.assertLessEqual(knob_x + knob_r, track_x + track_w)
+                self.assertGreaterEqual(knob_y - knob_r, track_y)
+                self.assertLessEqual(knob_y + knob_r, track_y + track_h)
+                self.assertEqual(knob_x > track_x + track_w / 2, enabled)
+                word = next(op for op in self.screen.operations
+                            if op[0] == "text" and op[1] == ("On" if enabled else "Off"))
+                self.assertLess(word[2] + self.screen.measure_text(word[1], word[4])[0], track_x)
+
+    def test_coffee_page_stacks_its_copy_and_underlines_the_link(self):
+        self.app.page = "coffee"
+        self.frame()
+        lines = ["Enjoying TuftPulse?", "A Coffee Helps", "Keep It Going."]
+        copy = [op for op in self.screen.operations if op[0] == "text" and op[1] in lines]
+        self.assertEqual([op[1] for op in copy], lines)
+        self.assertEqual([lower[3] - upper[3] for upper, lower in zip(copy, copy[1:])], [14, 14])
+        link = next(op for op in self.screen.operations
+                    if op[0] == "text" and op[1].startswith("https://"))
+        link_width = self.screen.measure_text(link[1], link[4])[0]
+        underlines = [a for a in self.shapes("rectangle") if a[3] == 1 and link[3] < a[1] < 214]
+        self.assertEqual(len(underlines), 1)
+        x, _, width, _ = underlines[0]
+        self.assertAlmostEqual(width, link_width)
+        self.assertAlmostEqual(x + width / 2, 160)
 
 
 if __name__ == "__main__":

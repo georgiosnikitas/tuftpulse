@@ -1,4 +1,4 @@
-# TuftPulse
+# TuftPulse for the Tufty 2350
 
 [![CI workflow status on main](https://github.com/georgiosnikitas/tuftpulse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/georgiosnikitas/tuftpulse/actions/workflows/ci.yml)
 [![CodeQL workflow status on main](https://github.com/georgiosnikitas/tuftpulse/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/georgiosnikitas/tuftpulse/actions/workflows/codeql.yml)
@@ -8,87 +8,104 @@
 [![Hardware: Pimoroni Badgeware Tufty 2350](https://img.shields.io/badge/Hardware-Pimoroni%20Badgeware%20Tufty%202350-c51a4a)](https://shop.pimoroni.com/products/tufty-2350)
 [![Programming language: Python (MicroPython)](https://img.shields.io/badge/Programming%20language-Python%20%28MicroPython%29-3776ab)](tuftpulse/)
 [![Demo: HTML and JavaScript](https://img.shields.io/badge/Demo-HTML%20%2B%20JavaScript-e34f26)](demo/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/georgiosnikitas)
 
-TuftPulse is a clock and focus countdown for the Pimoroni Tufty 2350. The
-interactive browser reference is in `demo/`; the device app is in
-`tuftpulse/`.
+<p align="center">
+  <img src="docs/screenshot.jpg" width="640" alt="TuftPulse counting down a Focus session at 30:47 on a Tufty 2350, shown in the browser demo">
+  <br>
+  <sub>A running Focus countdown, captured from the <a href="demo/index.html">browser demo</a>.</sub>
+</p>
+
+A clock and a focus countdown for the [Pimoroni Tufty 2350](https://github.com/pimoroni/tufty2350) badge. Pick a preset, start the timer and let the badge keep the time while you work. The [browser demo](demo/index.html) is the design reference, and the app in [tuftpulse](tuftpulse) is its Badgeware port.
+
+## Features
+
+- **Clock** with the date, optional seconds and a daily alarm. A bell shows while an alarm is set and shakes when it rings.
+- **Focus timer** with Sprint (15 min), Focus (45 min), Deep (2 h) and Custom presets. Every duration is editable.
+- **Pause, resume or reset** a session, and look at the clock or the settings while it keeps counting down.
+- **Session complete** screen with a celebration animation and an optional white LED alert, both for 10 seconds. The screen stays until you dismiss it.
+- **Settings** for presets, time zone, seconds, alarm, LED alert and theme (Macchiato dark or Latte light), saved on the badge.
 
 ## Install
 
-1. Install [Badgeware](https://badgewa.re/) v3 on the Tufty 2350.
-2. Connect the badge over USB and double-tap RESET to mount its drive.
-3. Copy the `tuftpulse` folder into the badge's `/apps` folder, preserving the
-   files inside it. Get the folder by unzipping `tuftpulse-<tag>.zip` from the
-   [latest release](https://github.com/georgiosnikitas/tuftpulse/releases/latest),
-   or take it from a clone of this repository.
-4. Eject the drive, reset the badge and launch **Tuftpulse** from the menu.
-   HOME returns to the Badgeware launcher.
+1. Run [Badgeware](https://badgewa.re/) v3 on the badge.
+2. Download `tuftpulse-<tag>.zip` from the [latest release](https://github.com/georgiosnikitas/tuftpulse/releases/latest) and unzip it. Or use the [tuftpulse](tuftpulse) folder from a clone of this repository.
+3. Connect the badge by USB and double-tap **RESET**. A disk named `Tufty2350` appears.
+4. Copy the `tuftpulse` folder into the disk's `apps` folder, so the app sits at `/system/apps/tuftpulse`.
+5. Eject the disk safely. The badge restarts into the menu, where the app appears as **Tuftpulse** with its pulse icon. HOME returns to the menu from the app.
 
-See the [Badgeware app guide](https://badgewa.re/docs/introduction/your-first-app.md)
-for details. The app uses the v3 high-resolution display, vector fonts and
-gradient brushes.
+## Controls
 
-## Use
+**UP** and **DOWN** choose a preset or a setting and adjust the selected time field (hold to repeat). On the other screens they do nothing. **A**, **B** and **C** do what the label above each button says:
 
-- **A, B and C** perform the actions displayed above their buttons. Up and
-  Down select an item or adjust the selected time field; hold either to repeat.
-- Choose Sprint, Focus or Deep and press B to start. Choose Custom to set a
-  duration first. In the timer, tap B to pause/resume or hold B for at least
-  800 ms and release to reset.
-- In Settings, edit the four preset durations, time zone, seconds display,
-  daily clock alarm, rear LED alert and theme. B activates the selected row;
-  C changes fields in the time and alarm editors. Changes are saved on the
-  device. A visible warning indicates if settings cannot be loaded or saved.
-- The timer continues when viewing the clock or settings. Its completion screen
-  remains until dismissed or restarted; its animated celebration and LED alert
-  last ten seconds from the countdown deadline.
+| Screen | A | B | C |
+| --- | --- | --- | --- |
+| Presets | Clock | Start | Settings |
+| Clock | Timer | Sec: show or hide the seconds | Settings |
+| Timer | Clock | Tap to pause or resume. Hold 0.8 s and release to reset. | Settings |
+| Session complete | Clock | Restart | Preset: end the session |
+| Settings and its preset list | Back | Open, change or edit the selected row | |
+| Time pickers: Custom, Presets, Clock Alarm | Back | Start or save | Field: next field |
 
-## Time and hardware behavior
+## Settings
 
-Set or sync the Badgeware clock before using TuftPulse. **Device Local** reads
-the device clock as set. UTC and the fixed UTC offsets assume the device clock
-is set to UTC, as it is after Badgeware's NTP sync; if it is set to local time
-instead, those offset displays will be relative to that local time. Fixed
-offsets do not adjust automatically for daylight saving time. Badgeware's
-built-in Clock app can set the device clock to local time, so check the clock
-source again after using that app.
+| Setting | What it does |
+| --- | --- |
+| Presets | Edit the four preset durations, up to 99 hours. |
+| Time Zone | Device Local, UTC, UTC+1 to UTC+14, or UTC-1 to UTC-12. |
+| Show Seconds | Show or hide the seconds. When hidden, the timer shows the whole minutes left. |
+| Clock Alarm | Set a daily alarm time and switch it on or off. |
+| Led Alarm | Rear LEDs at the end of a countdown: Pulse, Steady or Off. Changing it previews the LEDs. |
+| Theme | Macchiato (dark) or Latte (light). |
+| Buy Me A Coffee | A QR code and a link to support the project. |
 
-The daily clock alarm and countdown run only while TuftPulse is open and the
-badge is powered and awake; they do not wake the badge. A running countdown is
-not restored after leaving the app or resetting the badge. The hardware has
-four **white** rear LEDs, not RGB LEDs, and no sound alert is provided. Clock
-alarm LEDs pulse even when the timer LED setting is Off, matching the demo.
+## Good to know
 
-The device UI is a separate Badgeware redraw of the demo for the physical
-320×240 screen; it is not the HTML page running on the badge. It ports the
-screens, labels, colors and interactions, but device fonts, hand-drawn icons
-and animations are approximations rather than pixel-identical copies of the
-browser graphics. Rendering, button feel, LED brightness and final parity
-still need verification on a real Tufty 2350.
+- **Clock source.** Set or sync the badge clock first. Device Local shows it as is. UTC and the fixed UTC offsets assume it is set to UTC, as after Badgeware's NTP sync, and they do not follow daylight saving time.
+- **The app must be open.** The countdown and the daily alarm run only while TuftPulse is open and the badge is awake. A running countdown is not restored after you leave the app or reset the badge.
+- **LEDs and sound.** The four rear LEDs are white and there is no sound. The Clock Alarm always lights them, pulsing unless Led Alarm is Steady.
+- **Demo and device.** The badge app is a separate redraw of the demo for the 320×240 screen, so its fonts, icons and animations are close to the screenshot but not pixel-identical.
 
-## Tests
+## Try the demo
 
-From the repository root:
+Open [demo/index.html](demo/index.html) in a browser. There is nothing to build or serve. Use the on-screen buttons or the keyboard: **↑** and **↓** for UP and DOWN, and **A**, **B** and **C** for the three buttons.
+
+## Development
+
+| Path | Contents |
+| --- | --- |
+| [tuftpulse](tuftpulse) | The Badgeware app: `__init__.py` (entry point), `tuftpulse_model.py` (state, rules and saved settings), `tuftpulse_ui.py` (rendering), `tuftpulse_device.py` (buttons and LEDs) and `icon.png` |
+| [demo](demo) | The browser demo |
+| [tests](tests) | Unit tests and a MicroPython smoke test |
+| [docs](docs) | The README screenshot |
+
+Run the tests from the repository root:
 
 ```sh
 python3 -m unittest discover -s tests -v
 micropython tests/micropython_smoke.py
 ```
 
-The first command tests the model, storage, hardware controller and mocked
-renderer. The second runs the app modules and screen paths in a local
-MicroPython interpreter; neither replaces testing on the physical badge.
+The unit tests cover the model, the settings storage, the button and LED controller and the renderer against a mock display. The smoke test runs the app modules and every screen in MicroPython.
 
-## Continuous integration and releases
+The launcher icon must stay a 24×24 PNG stored in a single `IDAT` chunk, or the stock menu cannot load it. A test guards this.
+
+### Continuous integration and releases
 
 | Workflow | Runs on | What it does |
 | --- | --- | --- |
-| [ci.yml](.github/workflows/ci.yml) | Pushes to `main`, pull requests | The unit tests on Python 3.10 and 3.15 and the MicroPython smoke test; dependency review on pull requests. |
-| [codeql.yml](.github/workflows/codeql.yml) | Pushes to `main`, pull requests, weekly | CodeQL code scanning of Python, JavaScript and the workflows with the `security-and-quality` queries. Results appear under **Security → Code scanning**. |
-| [release.yml](.github/workflows/release.yml) | Tags `vX.Y.Z`, or run manually on a tag | Runs both workflows above, then publishes `tuftpulse-<tag>.zip` (the `tuftpulse` folder, ready to copy into the badge's `apps` folder), its SHA-256 checksum and a build-provenance attestation as a GitHub release. |
+| [ci.yml](.github/workflows/ci.yml) | Pushes to `main`, pull requests | The unit tests on Python 3.10 and 3.15, the MicroPython smoke test, and a dependency review on pull requests. |
+| [codeql.yml](.github/workflows/codeql.yml) | Pushes to `main`, pull requests, weekly | CodeQL `security-and-quality` scan of Python, JavaScript and the workflows. Results appear under **Security → Code scanning**. |
+| [release.yml](.github/workflows/release.yml) | Tags `vX.Y.Z`, or a manual run on a tag | Runs both workflows above, then publishes `tuftpulse-<tag>.zip` (the `tuftpulse` folder and `LICENSE`), its SHA-256 checksum and a build-provenance attestation as a GitHub release. |
 
-Dependabot proposes updates to the workflow actions weekly.
+Dependabot updates the workflow actions weekly. To release, push a tag. To check a download, use the GitHub CLI:
 
-To release, tag and push: `git tag -a v1.0.0 -m "TuftPulse v1.0.0" && git push origin v1.0.0`.
-Check a download with `gh attestation verify tuftpulse-v1.0.0.zip --repo georgiosnikitas/tuftpulse`.
+```sh
+git tag -a vX.Y.Z -m "TuftPulse vX.Y.Z" && git push origin vX.Y.Z
+gh attestation verify tuftpulse-vX.Y.Z.zip --repo georgiosnikitas/tuftpulse
+```
+
+## License
+
+[MIT](LICENSE) © Georgios Nikitas

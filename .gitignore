@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Test coverage
+.coverage
+.coverage.*
+htmlcov/
+
+# Release build output (see .github/workflows/release.yml)
+dist/
+
+# OS and editor files
+.DS_Store
+*~
