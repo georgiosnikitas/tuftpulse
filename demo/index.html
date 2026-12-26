@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>TuftPulse · Tufty 2350 Demo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #24273a; --fg: #cad3f5; --muted: #b8c0e0;
+      --crust: #181926; --mantle: #1e2030; --panel: #363a4f; --line: #494d64;
+      --accent: #c6a0f6; --rose: #f5bde6; --cool: #8bd5ca; --focus: #8aadf4; --green: #a6da95;
+    }
+    :root[data-theme="latte"] {
+      color-scheme: light;
+      --bg: #eff1f5; --fg: #4c4f69; --muted: #5c5f77;
+      --crust: #dce0e8; --mantle: #e6e9ef; --panel: #ccd0da; --line: #bcc0cc;
+      --accent: #8839ef; --rose: #ea76cb; --cool: #179299; --focus: #1e66f5; --green: #40a02b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100svh; display: grid; place-items: center;
+      background: var(--crust); color: var(--fg); font: 15px/1.5 system-ui, sans-serif;
+    }
+    main { width: min(100%, 770px, max(560px, (100svh - 104px) * 1.13)); text-align: center; }
+    h1 { margin: .7rem 0 0; font-size: 1.15rem; letter-spacing: .12em; }
+    .help { margin: .35rem auto .9rem; padding: 0 .8rem; color: var(--muted); font-size: .8rem; text-transform: capitalize; }
+    kbd { color: var(--fg); }
+    .scene {
+      position: relative; width: 100%; aspect-ratio: 1480 / 1360; overflow: hidden;
+      background: var(--mantle); isolation: isolate;
+    }
+    /* Crop the 2304 × 1728 device template (blank display) from (412, 180); the display and hit areas share this crop. */
+    .art { position: absolute; width: 155.676%; height: auto; max-width: none; left: -27.838%; top: -13.235%; filter: url(#bezel-tint); }
+    #bezel-tint feFlood { flood-color: var(--accent); }
+    .hardware {
+      position: absolute; transform: translate(-50%, -50%); z-index: 2;
+      width: 9%; height: 9%; padding: 0; border: 0; border-radius: 20%;
+      background: transparent;
+    }
+    .hardware:not(:disabled):hover { box-shadow: inset 0 0 0 1px var(--focus); }
+    .hardware:not(:disabled):active { box-shadow: inset 0 0 0 2px var(--accent); }
+    .hardware[data-key="a"] { left: 31.2%; top: 87.9%; }
+    .hardware[data-key="b"] { left: 50%; top: 87.9%; }
+    .hardware[data-key="c"] { left: 68.7%; top: 87.9%; }
+    .hardware[data-key="up"] { left: 88.3%; top: 44.1%; }
+    .hardware[data-key="down"] { left: 88.3%; top: 62.6%; }
+    .led {
+      pointer-events: none; position: absolute; inset: 0; opacity: 0; z-index: 1;
+    }
+    .led i {
+      position: absolute; width: 2.4%; aspect-ratio: 1; border-radius: 50%;
+      transform: translate(-50%, -50%); background: var(--fg);
+      box-shadow: 0 0 .45em .2em var(--fg), 0 0 1.5em .55em var(--accent), 0 0 2.8em .9em var(--rose);
+    }
+    .led i:nth-child(odd) { left: 16%; }
+    .led i:nth-child(even) { left: 84%; }
+    .led i:nth-child(-n + 2) { top: 25%; }
+    .led i:nth-child(n + 3) { top: 84%; }
+    .scene[data-alert="steady"] .led { opacity: 1; }
+    .scene[data-alert="pulse"] .led { animation: led-pulse 1.15s ease-in-out infinite alternate; }
+    @keyframes led-pulse { from { opacity: .08; } to { opacity: 1; } }
+    .screen {
+      position: absolute; left: 19.662%; top: 28.088%; width: 60.676%; height: 49.632%;
+      display: grid; grid-template-rows: 9.5% minmax(0, 1fr) 11%; overflow: hidden;
+      container-type: inline-size; text-align: left; background: var(--bg); color: var(--fg);
+      font: 600 1rem/1.2 system-ui, sans-serif;
+    }
+    .screen header, .softkeys { display: grid; align-items: center; z-index: 1; }
+    .screen header {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 1cqw; padding: 0 2.5cqw;
+      border-bottom: 1px solid var(--line); background: var(--mantle);
+      font-size: 3.25cqw; white-space: nowrap;
+    }
+    .brand, #screen-title, .battery { display: flex; align-items: center; gap: 1.1cqw; }
+    .brand { font-weight: 750; }
+    .header-icon {
+      width: 3.9cqw; height: 3.9cqw; flex: none; fill: none; stroke: var(--accent);
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .softkey {
+      border: 1px solid var(--line); border-radius: 100px;
+      background: var(--panel); color: var(--muted); padding: .45cqw 1.5cqw;
+      font: inherit; line-height: 1.2; white-space: nowrap;
+    }
+    .battery { justify-self: end; font-size: 2.9cqw; font-variant-numeric: tabular-nums; }
+    .battery-icon {
+      position: relative; width: 4.7cqw; height: 2.65cqw; margin-right: .45cqw;
+      border: 1px solid currentColor; border-radius: .45cqw;
+    }
+    .battery-icon::before { content: ""; position: absolute; inset: .32cqw; background: var(--green); }
+    .battery-icon::after { content: ""; position: absolute; left: 100%; top: 24%; width: .45cqw; height: 52%; background: currentColor; }
+    #content {
+      min-height: 0; position: relative; display: grid; align-items: center;
+      font-size: 3.4cqw;
+      background-image: radial-gradient(var(--panel) .12cqw, transparent .17cqw);
+      background-size: 3.2cqw 3.2cqw;
+    }
+    .softkeys {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); justify-items: center; padding: 0 4cqw;
+      border-top: 1px solid var(--line); background: var(--mantle);
+      font-size: 2.65cqw;
+    }
+    button { cursor: pointer; touch-action: manipulation; }
+    button[data-key="b"] { user-select: none; }
+    button:disabled { cursor: default; }
+    button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .softkey[data-key="b"] { color: var(--fg); border-color: var(--accent); }
+    .softkey:hover { color: var(--fg); border-color: var(--focus); }
+    .tile:hover, .row:hover { border-color: var(--focus); }
+    .arrows button:not(:disabled):hover { color: var(--fg); background: var(--panel); border-radius: 100px; }
+    [hidden] { display: none !important; }
+    .arrows { position: absolute; right: 1.4%; inset-block: 0; z-index: 1; }
+    .arrows button {
+      position: absolute; right: 0; transform: translateY(-50%);
+      border: 0; background: transparent; color: var(--muted);
+      font-size: 3.2cqw; padding: 1.3cqw .6cqw; line-height: 1;
+    }
+    .arrows [data-key="up"] { top: 33%; }
+    .arrows [data-key="down"] { top: 69%; }
+    .arrows button:disabled { opacity: .55; }
+    .menu, .settings, .edit-list, .custom { margin: 0 9%; }
+    #content.enter > :first-child { animation: screen-enter .18s ease-out; }
+    @keyframes screen-enter { from { opacity: .55; } to { opacity: 1; } }
+    .menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3.7cqw; }
+    .tile, .row, .wheel {
+      font: inherit; color: var(--fg); background: var(--panel);
+      border: 1px solid var(--line); border-radius: 2.5cqw;
+    }
+    .tile {
+      display: grid; place-content: center; justify-items: center;
+      gap: 1cqw; min-height: 20cqw; padding: 1cqw;
+    }
+    .tile span { color: var(--muted); font-size: 3.9cqw; letter-spacing: .06em; }
+    .tile .preset-name { display: inline-flex; align-items: center; gap: 1cqw; }
+    .tile .preset-name .header-icon { width: 3.9cqw; height: 3.9cqw; }
+    .tile strong { font-size: 7cqw; line-height: 1; }
+    .tile strong.long-duration { font-size: 4.5cqw; text-align: center; }
+    .selected {
+      border-color: var(--accent); background: var(--mantle);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+    .settings, .edit-list { display: grid; gap: 2cqw; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 1cqw; text-align: left; min-height: 9.7cqw; padding: 1.3cqw 3.6cqw; }
+    .row span { min-width: 0; color: var(--muted); }
+    .row span:last-child { text-align: right; }
+    .settings { gap: 1.1cqw; font-size: 3.1cqw; }
+    .settings .row { min-height: 7cqw; padding-block: .7cqw; }
+    .setting-name, .alarm-status { display: inline-flex; align-items: center; gap: 1.4cqw; }
+    .row .setting-name { color: var(--fg); }
+    .setting-name .header-icon, .alarm-status .header-icon { width: 3.4cqw; height: 3.4cqw; }
+    .row .toggle { border: 1px solid var(--line); border-radius: 100px; padding: .25cqw .9cqw; }
+    .row.selected .toggle { border-color: var(--accent); }
+    .custom { display: grid; gap: 2.5cqw; }
+    .wheels { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 1.9cqw; align-items: center; }
+    .alarm-editor { gap: 1.6cqw; }
+    .alarm-editor .wheels { grid-template-columns: 1fr auto 1fr; margin-inline: 10%; transition: opacity .25s, filter .25s; }
+    .alarm-editor .wheel { height: 25cqw; }
+    .alarm-editor .wheel-current { font-size: 9.5cqw; font-weight: 700; }
+    .alarm-editor .wheels > span { font-size: 9cqw; padding-bottom: 3.5cqw; color: var(--accent); }
+    .alarm-editor[data-enabled="false"] .wheels { opacity: .4; filter: grayscale(1); }
+    .alarm-editor[data-enabled="true"] .wheel.selected { box-shadow: inset 0 0 0 1px var(--accent), 0 0 3cqw -.8cqw var(--accent); }
+    .alarm-switch { min-height: 8cqw; padding: 1cqw 3.4cqw; font-size: 3.4cqw; cursor: pointer; }
+    .alarm-switch .setting-name .header-icon { width: 4cqw; height: 4cqw; }
+    .alarm-switch .state { display: inline-flex; align-items: center; gap: 2cqw; color: var(--muted); font-size: 3cqw; }
+    .alarm-switch[aria-checked="true"] .state { color: var(--fg); }
+    .switch { position: relative; width: 9.6cqw; height: 4.8cqw; border-radius: 100px; background: var(--line); transition: background .2s; }
+    .switch::after {
+      content: ""; position: absolute; top: .6cqw; left: .6cqw; width: 3.6cqw; height: 3.6cqw; border-radius: 50%;
+      background: var(--fg); transition: translate .2s;
+    }
+    .alarm-switch[aria-checked="true"] .switch { background: var(--accent); }
+    .alarm-switch[aria-checked="true"] .switch::after { translate: 4.8cqw 0; background: var(--bg); }
+    .alarm-hint { display: flex; justify-content: center; align-items: center; gap: 1.6cqw; color: var(--muted); font-size: 2.9cqw; }
+    .alarm-hint strong { color: var(--fg); font-weight: 600; }
+    .alarm-hint .header-icon { width: 3.2cqw; height: 3.2cqw; }
+    .alarm-status { justify-self: center; font-size: 3.2cqw; color: var(--muted); }
+    .alarm-ringing { display: none; }
+    .scene[data-clock-alarm="ringing"] .alarm-status {
+      color: var(--fg); background: var(--mantle); border: 1px solid var(--rose);
+      border-radius: 100px; padding: .45cqw 1.65cqw;
+    }
+    .scene[data-clock-alarm="ringing"] .alarm-scheduled { display: none; }
+    .scene[data-clock-alarm="ringing"] .alarm-ringing { display: inline; }
+    .scene[data-clock-alarm="ringing"] .alarm-status .header-icon { animation: alarm-bell 2s ease-in-out infinite; }
+    .coffee-screen { display: grid; justify-items: center; gap: 1.5cqw; }
+    .coffee-card {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+      gap: 3cqw; margin: 0 7%; padding: 3cqw; border: 1px solid var(--accent); border-radius: 4cqw;
+      background: var(--mantle); box-shadow: inset 0 0 6cqw var(--panel);
+    }
+    .coffee-copy { display: grid; gap: 1cqw; text-align: center; }
+    .coffee-copy strong { font-size: 4.5cqw; }
+    .coffee-copy p { margin: 0; font-size: 3.1cqw; color: var(--muted); }
+    .coffee-art { width: 25cqw; margin: auto; }
+    .coffee-art .steam { animation: steam 2s ease-in-out infinite alternate; }
+    @keyframes steam { from { opacity: .6; transform: translateY(0); } to { opacity: 1; transform: translateY(-2px); } }
+    .coffee-code { display: grid; gap: 1cqw; margin: 0; text-align: center; font-size: 2.8cqw; }
+    .coffee-code svg { width: 37cqw; height: auto; display: block; border: 1px solid var(--line); }
+    .coffee-url { max-width: 86%; color: var(--accent); font-size: 2.5cqw; overflow-wrap: anywhere; text-align: center; }
+    /* Centers match the device buttons (31.2%, 50%, 68.7% of the scene) in screen coordinates. */
+    .softkeys { position: relative; }
+    .softkey { position: absolute; top: 50%; transform: translate(-50%, -50%); }
+    .softkey[data-key="a"] { left: 19.02%; }
+    .softkey[data-key="b"] { left: 50%; }
+    .softkey[data-key="c"] { left: 80.82%; }
+    .wheels > span { color: var(--muted); font-size: 7cqw; padding-bottom: 4cqw; }
+    .field { display: grid; gap: 1cqw; text-align: center; color: var(--muted); font-size: 3.1cqw; }
+    .wheel { display: grid; grid-template-rows: 1fr 1.2fr 1fr; height: 32cqw; font-variant-numeric: tabular-nums; }
+    .wheel button { padding: 0; border: 0; border-radius: inherit; background: transparent; color: var(--muted); font: inherit; font-size: 6.2cqw; }
+    .wheel button:hover { color: var(--fg); background: var(--line); }
+    .wheel .wheel-current { color: var(--fg); font-size: 8.2cqw; }
+    .field:has(.selected) { color: var(--fg); }
+    .session-summary { text-align: center; border: 1px solid var(--accent); border-radius: 1.3cqw; padding: .75cqw; font-size: 2.8cqw; background: var(--mantle); }
+    @property --sweep { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+    .dial {
+      position: relative; justify-self: center; width: 54cqw; aspect-ratio: 1;
+      font-variant-numeric: tabular-nums; transition: --sweep .28s linear;
+    }
+    .dial::before {
+      content: ""; position: absolute; inset: -20%; border-radius: 50%; border: 1px solid var(--panel);
+      pointer-events: none;
+    }
+    .dial[data-simple]::before, .dial[data-simple] .ticks, .dial[data-simple] .inner-ring { display: none; }
+    .dial[data-timer] .inner-ring, .dial[data-timer] .ticks,
+    .dial[data-done] .inner-ring, .dial[data-done] .ticks { display: none; }
+    .ring-track, .ring-fill {
+      position: absolute; inset: 0; border-radius: 50%;
+      mask-image: radial-gradient(farthest-side, transparent 89%, var(--fg) 90% 98.8%, transparent 100%);
+    }
+    .ring-track { background: var(--line); opacity: .65; }
+    .ring-fill {
+      background: conic-gradient(in srgb, var(--accent), var(--rose) 25%, var(--cool) 50%, var(--focus) 75%, var(--accent));
+      mask-image: radial-gradient(farthest-side, transparent 89%, var(--fg) 90% 98.8%, transparent 100%),
+        conic-gradient(var(--fg) var(--sweep), transparent var(--sweep));
+      mask-composite: intersect;
+    }
+    .endpoints, .tip { position: absolute; inset: 0; pointer-events: none; }
+    .endpoints::before, .tip::before {
+      content: ""; position: absolute; top: .25cqw; left: 50%; transform: translateX(-50%);
+      width: 2.55cqw; aspect-ratio: 1; border-radius: 50%; background: var(--accent);
+    }
+    .tip { transform: rotate(var(--sweep)); }
+    .tip::before { background: var(--focus); box-shadow: 0 0 1.5cqw .35cqw var(--focus); animation: glow 1.6s ease-in-out infinite alternate; }
+    .dial[data-empty] .endpoints { visibility: hidden; }
+    .ticks { position: absolute; inset: 10%; width: 80%; height: 80%; fill: none; stroke: var(--line); }
+    .ticks .major { stroke: var(--accent); }
+    .inner-ring {
+      position: absolute; inset: 18%; border: 1px solid var(--line); border-radius: 50%;
+      border-top-color: var(--accent); border-bottom-color: var(--cool); transform: rotate(45deg);
+    }
+    .face { position: absolute; inset: 0; display: grid; place-content: center; gap: .7cqw; text-align: center; }
+    .face .value { font-size: 9.2cqw; font-weight: 750; line-height: 1.05; }
+    .face .date, .face .caption { color: var(--muted); font-size: 3.2cqw; letter-spacing: .05em; }
+    .face .seconds { color: var(--cycle-color, var(--accent)); font-size: 5.5cqw; transition: color .25s linear; }
+    .face .indicator { margin: 1.6cqw auto 0; width: 1.8cqw; aspect-ratio: 1; border-radius: 50%; background: var(--accent); }
+    .pause-status {
+      display: inline-flex; align-items: center; justify-self: center; gap: 1cqw;
+      margin-top: 1cqw; padding: .5cqw 1.8cqw; border: 1px solid var(--line);
+      border-radius: 100px; color: var(--fg); background: var(--mantle); font-size: 3cqw;
+    }
+    .pause-status .header-icon { width: 3.4cqw; height: 3.4cqw; }
+    .dial[data-simple] .value { font-size: 16cqw; }
+    .dial[data-paused] .tip::before { animation: none; opacity: .65; }
+    .dial[data-done]::before { content: none; }
+    .dial[data-done] .tip::before { animation: none; }
+    .scene[data-completion-alarm] .dial[data-done]::before {
+      content: "";
+      inset: -4%; border: 0;
+      background: conic-gradient(from 45deg, var(--accent), var(--rose), var(--focus), var(--cool), var(--accent));
+      mask-image: radial-gradient(farthest-side, transparent 92%, #000 94% 98%, transparent 100%);
+      filter: drop-shadow(0 0 2cqw var(--accent));
+      animation: alarm-orbit 5s linear infinite;
+    }
+    .scene[data-completion-alarm] .dial[data-done]::after {
+      content: ""; position: absolute; inset: -4%; border-radius: 50%; pointer-events: none;
+      border: 1px solid var(--focus); box-shadow: 0 0 4cqw var(--rose), inset 0 0 2cqw var(--cool);
+      animation: alarm-ripple 2s ease-out infinite;
+    }
+    .dial[data-done] .face { gap: 1.3cqw; }
+    .scene[data-completion-alarm] .dial[data-done] .face { animation: finish-arrive .8s cubic-bezier(.16, 1, .3, 1) both; }
+    .completion-icon { display: inline-flex; justify-self: center; }
+    .completion-icon .header-icon { width: 6cqw; height: 6cqw; stroke: var(--cool); stroke-width: 2; }
+    .dial[data-done] .reward { color: var(--fg); font-size: 3.3cqw; }
+    .scene[data-clock-alarm="ringing"] .dial[data-clock]::before {
+      inset: -4%; border: 0;
+      background: conic-gradient(from 45deg, var(--accent), var(--rose), var(--focus), var(--cool), var(--accent));
+      mask-image: radial-gradient(farthest-side, transparent 92%, #000 94% 98%, transparent 100%);
+      animation: alarm-orbit 5s linear infinite;
+    }
+    .scene[data-clock-alarm="ringing"] .dial[data-clock]::after {
+      content: ""; position: absolute; inset: -4%; border-radius: 50%; pointer-events: none;
+      border: 1px solid var(--focus); box-shadow: 0 0 4cqw var(--rose), inset 0 0 2cqw var(--cool);
+      animation: alarm-ripple 2s ease-out infinite;
+    }
+    @keyframes glow { from { opacity: .65; } to { opacity: 1; } }
+    @keyframes finish-arrive { from { opacity: 0; scale: .72; translate: 0 1.5cqw; } to { opacity: 1; scale: 1; translate: 0; } }
+    @keyframes alarm-orbit { to { rotate: 1turn; } }
+    @keyframes alarm-ripple { from { scale: .95; opacity: .8; } to { scale: 1.28; opacity: 0; } }
+    @keyframes alarm-bell { 12%, 32% { rotate: 14deg; } 22%, 42% { rotate: -14deg; } 55%, 100% { rotate: 0deg; } }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .scene[data-alert="pulse"] .led { opacity: .8; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+    <filter id="bezel-tint" color-interpolation-filters="sRGB">
+      <feColorMatrix in="SourceGraphic" type="saturate" values="0" result="neutral"/>
+      <!-- Isolate the warm parts of the photo before tinting them, preserving the bezel's shading. -->
+      <feColorMatrix in="SourceGraphic" type="matrix" values="
+        0 0 0 0 0
+        0 0 0 0 0
+        0 0 0 0 0
+        5 0 -5 0 -.2" result="warmMask"/>
+      <feFlood result="accent"/>
+      <feComposite in="accent" in2="warmMask" operator="in" result="tint"/>
+      <feBlend in="tint" in2="neutral" mode="color"/>
+    </filter>
+  </svg>
+  <main>
+    <h1>TuftPulse</h1>
+    <p class="help">A calm clock and focus timer to help you focus on what matters.</p>
+    <div class="scene">
+      <img class="art" src="tufty-2350-template.jpeg" alt="" width="2304" height="1728">
+      <div class="led" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <section class="screen" aria-label="TuftPulse display">
+        <header>
+          <span class="brand"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l3-7 5 14 3-7h5"/></svg>TuftPulse</span>
+          <span id="screen-title" tabindex="-1"><svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path id="screen-icon"/></svg><span id="screen-name"></span></span>
+          <span class="battery" role="img" aria-label="Simulated battery: 100%"><span class="battery-icon" aria-hidden="true"></span>100%</span>
+        </header>
+        <div id="content"></div>
+        <div class="arrows">
+          <button type="button" data-key="up" aria-label="Up">▲</button>
+          <button type="button" data-key="down" aria-label="Down">▼</button>
+        </div>
+        <div class="softkeys">
+          <button type="button" class="softkey" data-key="a"></button>
+          <button type="button" class="softkey" data-key="b"></button>
+          <button type="button" class="softkey" data-key="c"></button>
+        </div>
+      </section>
+      <button type="button" class="hardware" data-key="up"></button>
+      <button type="button" class="hardware" data-key="down"></button>
+      <button type="button" class="hardware" data-key="a"></button>
+      <button type="button" class="hardware" data-key="b"></button>
+      <button type="button" class="hardware" data-key="c"></button>
+    </div>
+    <p class="sr-only" id="announcement" role="status"></p>
+  </main>
+  <script>
+    'use strict';
+
+    const names = ['Sprint', 'Focus', 'Deep'];
+    const editablePresets = [...names, 'Custom'];
+    const presetIcons = ['timer', 'focus', 'deep', 'edit'];
+    const timeFields = [['HR', 'Hours', 100], ['MIN', 'Minutes', 60], ['SEC', 'Seconds', 60]];
+    const alarmFields = [['HR', 'Hours', 24], timeFields[1]];
+    const alerts = ['pulse', 'steady', 'off'];
+    const zones = ['local', 'UTC', ...Array.from({ length: 14 }, (_, i) => `UTC+${i + 1}`),
+      ...Array.from({ length: 12 }, (_, i) => `UTC-${i + 1}`)];
+    const storageKey = 'tuftpulse.preferences';
+    const defaults = { presetSeconds: [900, 2700, 7200, 0], seconds: true, alert: 'pulse', theme: 'macchiato', timeZone: 'local', clockAlarm: null };
+    const content = document.querySelector('#content');
+    const scene = document.querySelector('.scene');
+    const title = document.querySelector('#screen-title');
+    const screenName = document.querySelector('#screen-name');
+    const screenIcon = document.querySelector('#screen-icon');
+    const icons = {
+      presets: 'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z',
+      clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18z M12 7v5l3 2',
+      seconds: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18z M12 7v5l3 2 M12 12v5 M12 12h.1',
+      timer: 'M12 6a7 7 0 1 0 0 14 7 7 0 1 0 0-14z M9 3h6 M12 6V3 M12 9v4l2 1',
+      focus: 'M12 3v4 M12 17v4 M3 12h4 M17 12h4 M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8z',
+      deep: 'M7 3h10 M7 21h10 M8 4c0 4 8 4 8 8 M16 20c0-4-8-4-8-8',
+      paused: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18z M10 9v6 M14 9v6',
+      done: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18z M8 12l3 3 5-6',
+      settings: 'M4 6h16 M4 12h16 M4 18h16 M8 4v4 M15 10v4 M10 16v4',
+      edit: 'M4 6h9 M4 11h6 M4 16h4 M11 19l1-4 6-6 3 3-6 6z',
+      bell: 'M5 17h14l-2-3v-4a5 5 0 0 0-10 0v4z M10 20q2 2 4 0 M12 5V3',
+      bellOff: 'M5 17h14l-2-3v-4a5 5 0 0 0-10 0v4z M10 20q2 2 4 0 M12 5V3 M4 4l16 16',
+      palette: 'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1-4h-1a1.5 1.5 0 0 1 0-3h5a3 3 0 0 0 3-3c0-4-4-8-9-8z M7 10h.1 M10 7h.1 M14 7h.1 M17 10h.1',
+      globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18z M3 12h18 M12 3c-4 4-4 14 0 18 4-4 4-14 0-18z',
+      coffee: 'M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z M17 10h2a2 2 0 0 1 0 4h-2 M3 21h16 M8 6V3 M13 6V3'
+    };
+    const settingsOptions = [
+      { key: 'presets', label: 'Presets', icon: 'presets', action: 'OPEN' },
+      { key: 'timeZone', label: 'Time Zone', icon: 'globe', action: 'CHANGE' },
+      { key: 'seconds', label: 'Show Seconds', icon: 'seconds', action: 'TOGGLE' },
+      { key: 'clockAlarm', label: 'Clock Alarm', icon: 'clock', action: 'OPEN' },
+      { key: 'alert', label: 'Led Alarm', icon: 'bell', action: 'CHANGE' },
+      { key: 'theme', label: 'Theme', icon: 'palette', action: 'SWITCH' },
+      { key: 'coffee', label: 'Buy Me A Coffee', icon: 'coffee', action: 'OPEN' }
+    ];
+    const announcement = document.querySelector('#announcement');
+    const softkeys = [...document.querySelectorAll('.softkey')];
+    const hardware = [...document.querySelectorAll('.hardware')];
+    const arrows = [...document.querySelectorAll('.arrows button')];
+    const pad = value => String(value).padStart(2, '0');
+    const wrap = (value, size) => (value + size) % size;
+    const titleCase = value => value.toLocaleLowerCase()
+      .replace(/(^|[\s-])\p{L}/gu, letter => letter.toLocaleUpperCase())
+      .replace(/\bUtc(?=[+-]|\b)/g, 'UTC');
+    const selected = active => active ? ' selected' : '';
+    const zoneName = zone => {
+      if (zone === 'local') return 'Device local';
+      if (zone === 'UTC') return zone;
+      const hours = Number(zone.slice(3));
+      const minutes = Math.round(Math.abs(hours % 1) * 60);
+      return `UTC${hours > 0 ? '+' : '-'}${Math.floor(Math.abs(hours))}${minutes ? `:${pad(minutes)}` : ''}`;
+    };
+    const makeClockFormat = zone => new Intl.DateTimeFormat('en-GB', {
+      timeZone: zone === 'local' ? undefined : 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+    });
+    const clockTime = (now, zone) => zone === 'local' || zone === 'UTC' ? now : now + Number(zone.slice(3)) * 3600000;
+    const clockParts = now => Object.fromEntries(clockFormat.formatToParts(clockTime(now, prefs.timeZone)).map(({ type, value }) => [type, value]));
+    const clockMinute = parts => Number(parts.hour) * 60 + Number(parts.minute);
+    const clockDay = parts => `${parts.year}-${parts.month}-${parts.day}`;
+    function alarmEta(minute) {
+      const wait = wrap(minute - clockMinute(clockParts(Date.now())), 1440) || 1440;
+      return `${Math.floor(wait / 60)}h ${wait % 60}m`;
+    }
+    const alarmTime = minute => `${pad(Math.floor(minute / 60))}:${pad(minute % 60)}`;
+    const iconMarkup = icon => `<svg class="header-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[icon]}"/></svg>`;
+    let migratedTimeZone = false;
+    let migratedPresets = false;
+    let prefs = loadPreferences();
+    let clockFormat = makeClockFormat(prefs.timeZone);
+    let page = 'presets';
+    let preset = 1;
+    let settingsRow = 0;
+    let settingsReturn = 'presets';
+    let editRow = 0;
+    let timeField = 1;
+    const customTime = [0, 0, 0];
+    let timeValues = customTime;
+    let timeError = false;
+    let alarmEnabled = true;
+    let session = null;
+    let alarmEndsAt = 0;
+    let clockAlarmEndsAt = 0;
+    let keyHold = null;
+    const resetHoldMs = 800;
+    const alarmDurationMs = 10000;
+    if (migratedTimeZone || migratedPresets) savePreferences();
+
+    function migrateTimeZone(zone) {
+      if (zones.includes(zone)) return zone;
+      if (typeof zone !== 'string') throw new Error('Invalid saved time zone');
+      const fixed = /^UTC([+-])(\d{1,2})(?:\.(25|5|75))?$/.exec(zone);
+      if (fixed) {
+        const hours = Number(zone.slice(3));
+        if (hours >= -12 && hours <= 14) {
+          zones.push(zone);
+          return zone;
+        }
+      }
+      try {
+        const offset = new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'shortOffset' })
+          .formatToParts(Date.now()).find(part => part.type === 'timeZoneName').value;
+        const match = /^GMT(?:([+-])(\d{1,2})(?::(\d{2}))?)?$/.exec(offset);
+        if (!match) throw new Error(`Unsupported offset: ${offset}`);
+        const hours = (match[1] === '-' ? -1 : 1) * (Number(match[2] || 0) + Number(match[3] || 0) / 60);
+        const result = hours === 0 ? 'UTC' : `UTC${hours > 0 ? '+' : ''}${hours}`;
+        if (!zones.includes(result)) zones.push(result);
+        announcement.textContent = `Previous time zone converted to ${zoneName(result)}. Fixed offsets do not change for daylight saving time.`;
+        migratedTimeZone = true;
+        return result;
+      } catch (error) {
+        console.warn('TuftPulse could not migrate the saved time zone:', error);
+        announcement.textContent = 'Saved time zone could not be converted. Using device local time.';
+        migratedTimeZone = true;
+        return 'local';
+      }
+    }
+
+    function loadPreferences() {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw === null) return defaults;
+        const data = JSON.parse(raw);
+        const legacy = !data?.presetSeconds && Array.isArray(data?.presets);
+        let presetSeconds = legacy ? data.presets.map(value => Number.isInteger(value) ? value * 60 : NaN) : data?.presetSeconds;
+        let presetsChanged = false;
+        if (Array.isArray(presetSeconds) && presetSeconds.length === names.length &&
+            presetSeconds.every((value, index) => value === [900, 1500, 3000][index])) {
+          presetSeconds = defaults.presetSeconds.slice(0, names.length);
+          presetsChanged = true;
+        }
+        if (Array.isArray(presetSeconds) && presetSeconds.length === names.length) {
+          presetSeconds = [...presetSeconds, defaults.presetSeconds[names.length]];
+          presetsChanged = true;
+        }
+        const theme = legacy ? (data.skin === 'latte' ? 'latte' : 'macchiato') : data?.theme;
+        const timeZone = legacy ? 'local' : migrateTimeZone(data?.timeZone);
+        const clockAlarm = data?.clockAlarm ?? null;
+        if (!Array.isArray(presetSeconds) || presetSeconds.length !== editablePresets.length ||
+            !presetSeconds.every((value, index) => Number.isInteger(value) && value >= (index === names.length ? 0 : 1) && value < 100 * 3600) ||
+            typeof data.seconds !== 'boolean' || !alerts.includes(data.alert) ||
+            !['macchiato', 'latte'].includes(theme) || !zones.includes(timeZone) ||
+            (clockAlarm !== null && (!Number.isInteger(clockAlarm.minute) || clockAlarm.minute < 0 ||
+              clockAlarm.minute >= 1440 || (clockAlarm.lastDay !== null && typeof clockAlarm.lastDay !== 'string')))) {
+          throw new Error('Invalid saved preferences');
+        }
+        migratedPresets = presetsChanged;
+        return { presetSeconds, seconds: data.seconds, alert: data.alert, theme, timeZone, clockAlarm };
+      } catch (error) {
+        console.warn('TuftPulse could not load preferences:', error);
+        announcement.textContent = 'Saved preferences could not be loaded. Using defaults.';
+        return defaults;
+      }
+    }
+
+    function savePreferences() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(prefs));
+      } catch (error) {
+        console.warn('TuftPulse could not save preferences:', error);
+        announcement.textContent = 'Preferences changed for this visit but could not be saved.';
+      }
+    }
+
+    function go(next) {
+      page = next;
+      render(true);
+    }
+
+    function openSettings() {
+      settingsReturn = page;
+      settingsRow = 0;
+      go('settings');
+    }
+
+    function openDuration(next, values) {
+      timeValues = values;
+      timeField = 1;
+      timeError = false;
+      go(next);
+    }
+
+    function start(label, duration) {
+      alarmEndsAt = 0;
+      session = { label, duration, remaining: duration * 1000, deadline: Date.now() + duration * 1000, completionEndsAt: 0 };
+      go('timer');
+    }
+
+    function startPreset() {
+      if (preset === names.length) {
+        const duration = prefs.presetSeconds[names.length];
+        openDuration('custom', [Math.floor(duration / 3600), Math.floor(duration / 60) % 60, duration % 60]);
+      } else {
+        start(names[preset], prefs.presetSeconds[preset]);
+      }
+    }
+
+    function applyDuration() {
+      const [h, m, s] = timeValues;
+      const duration = h * 3600 + m * 60 + s;
+      if (duration === 0 && (page !== 'preset-duration' || editRow !== names.length)) {
+        timeError = true;
+        announcement.textContent = 'Set a duration greater than zero.';
+        render();
+        return;
+      }
+      if (page === 'preset-duration') {
+        prefs.presetSeconds[editRow] = duration;
+        savePreferences();
+        go('edit');
+      } else {
+        start('Custom', duration);
+      }
+    }
+
+    function togglePause() {
+      if (session.deadline === null) {
+        session.deadline = Date.now() + session.remaining;
+        announcement.textContent = 'Timer resumed.';
+      } else {
+        session.remaining = Math.max(0, session.deadline - Date.now());
+        session.deadline = null;
+        announcement.textContent = 'Timer paused.';
+      }
+      render();
+    }
+
+    function toggleSeconds() {
+      prefs = { ...prefs, seconds: !prefs.seconds };
+      savePreferences();
+      render();
+    }
+
+    function leaveSettings() {
+      go(session?.remaining === 0 ? 'done' : settingsReturn);
+    }
+
+    function editSetting() {
+      switch (settingsOptions[settingsRow].key) {
+        case 'presets':
+          editRow = 0;
+          go('edit');
+          return;
+        case 'seconds':
+          prefs.seconds = !prefs.seconds;
+          break;
+        case 'alert':
+          prefs.alert = alerts[wrap(alerts.indexOf(prefs.alert) + 1, alerts.length)];
+          alarmEndsAt = prefs.alert === 'off' ? 0 : Date.now() + alarmDurationMs;
+          break;
+        case 'theme':
+          prefs.theme = prefs.theme === 'macchiato' ? 'latte' : 'macchiato';
+          break;
+        case 'timeZone':
+          prefs.timeZone = zones[wrap(zones.indexOf(prefs.timeZone) + 1, zones.length)];
+          clockFormat = makeClockFormat(prefs.timeZone);
+          break;
+        case 'clockAlarm': {
+          const minute = prefs.clockAlarm?.minute ?? clockMinute(clockParts(Date.now()));
+          alarmEnabled = true;
+          openDuration('clock-alarm', [Math.floor(minute / 60), minute % 60]);
+          timeField = 0;
+          return;
+        }
+        case 'coffee':
+          go('coffee');
+          return;
+      }
+      savePreferences();
+      render();
+    }
+
+    function editPreset() {
+      const duration = prefs.presetSeconds[editRow];
+      openDuration('preset-duration', [Math.floor(duration / 3600), Math.floor(duration / 60) % 60, duration % 60]);
+    }
+
+    function saveClockAlarm() {
+      if (!alarmEnabled) {
+        prefs.clockAlarm = null;
+        clockAlarmEndsAt = 0;
+        announcement.textContent = 'Clock alarm turned off.';
+      } else {
+        const minute = timeValues[0] * 60 + timeValues[1];
+        const parts = clockParts(Date.now());
+        const lastDay = prefs.clockAlarm?.minute === minute ? prefs.clockAlarm.lastDay :
+          (clockMinute(parts) === minute ? clockDay(parts) : null);
+        prefs.clockAlarm = { minute, lastDay };
+        announcement.textContent = `Daily clock alarm set for ${alarmTime(minute)}.`;
+      }
+      savePreferences();
+      go('settings');
+    }
+
+    function timeText(seconds) {
+      const h = Math.floor(seconds / 3600);
+      const m = Math.floor(seconds / 60) % 60;
+      const s = seconds % 60;
+      return `${h ? `${pad(h)}:` : ''}${pad(m)}:${pad(s)}`;
+    }
+
+    function durationText(seconds) {
+      const h = Math.floor(seconds / 3600);
+      const m = Math.floor(seconds / 60) % 60;
+      const s = seconds % 60;
+      return [h && `${h}h`, m && `${m}m`, s && `${s}s`].filter(Boolean).join(' ') || '0s';
+    }
+
+    function endSession() {
+      alarmEndsAt = 0;
+      session = null;
+      go('presets');
+    }
+
+    function shift(index, step, size, apply) {
+      apply(wrap(index + step, size));
+      render();
+    }
+
+    function adjust(step) {
+      const field = (page === 'clock-alarm' ? alarmFields : timeFields)[timeField];
+      if (!field) {
+        alarmEnabled = !alarmEnabled;
+        render();
+        return;
+      }
+      timeValues[timeField] = wrap(timeValues[timeField] + step, field[2]);
+      timeError = false;
+      render();
+    }
+
+    function arrowAction(step) {
+      switch (page) {
+        case 'presets': shift(preset, step, editablePresets.length, value => { preset = value; }); break;
+        case 'settings': shift(settingsRow, step, settingsOptions.length, value => { settingsRow = value; }); break;
+        case 'edit': shift(editRow, step, editablePresets.length, value => { editRow = value; }); break;
+        case 'custom':
+        case 'clock-alarm':
+        case 'preset-duration': adjust(-step); break;
+      }
+    }
+
+    const ticks = Array.from({ length: 60 }, (_, i) =>
+      `<path ${i % 5 === 0 ? 'class="major"' : ''} d="M50 4v${i % 5 === 0 ? 4 : 2}" transform="rotate(${i * 6} 50 50)"/>`
+    ).join('');
+
+    function dialMarkup() {
+      return `<div class="dial"${page === 'clock' ? ' data-clock' : page === 'timer' ? ' data-timer' : ''}><div class="ring-track"></div><div class="ring-fill"></div>
+        <div class="endpoints"><div class="tip"></div></div>
+        <svg class="ticks" viewBox="0 0 100 100" aria-hidden="true">${ticks}</svg><div class="inner-ring"></div>
+        <div class="face"><span class="date"></span><strong class="value"></strong><span class="seconds"></span>
+        <span class="caption"></span>${page === 'done' ? `<span class="completion-icon" role="img" aria-label="Session complete">${iconMarkup('done')}</span>` : ''}
+        ${page === 'timer' && session.deadline === null ? `<span class="pause-status">${iconMarkup('paused')}Paused</span>` : ''}
+        <span class="indicator" aria-hidden="true"></span><span class="reward"></span>
+        ${page === 'clock' && prefs.clockAlarm ? `<span class="alarm-status">${iconMarkup('bell')}<span class="alarm-scheduled">Alarm ${alarmTime(prefs.clockAlarm.minute)}</span><span class="alarm-ringing">Alarm Ringing</span></span>` : ''}</div></div>`;
+    }
+
+    function controlState() {
+      switch (page) {
+        case 'presets': return ['Timer Presets', 'presets', ['CLOCK', 'START', 'SETTINGS'], [() => go('clock'), startPreset, openSettings]];
+        case 'clock': return ['Clock', 'clock', ['TIMER', 'SEC', 'SETTINGS'], [() => go(session ? 'timer' : 'presets'), toggleSeconds, openSettings]];
+        case 'timer': {
+          const paused = session.deadline === null;
+          return [`${session.label} Timer`, presetIcons[editablePresets.indexOf(session.label)],
+            ['CLOCK', paused ? 'RESUME' : 'PAUSE', 'SETTINGS'], [() => go('clock'), togglePause, openSettings]];
+        }
+        case 'done': return ['Session Complete', 'done', ['CLOCK', 'RESTART', 'PRESET'],
+          [() => { alarmEndsAt = 0; session = null; go('clock'); }, () => start(session.label, session.duration), endSession]];
+        case 'custom': return ['Custom Duration', 'timer', ['BACK', 'START', 'FIELD'],
+          [() => go('presets'), applyDuration, nextField]];
+        case 'preset-duration': return [`${editablePresets[editRow]} Duration`, 'timer', ['BACK', 'SAVE', 'FIELD'],
+          [() => go('edit'), applyDuration, nextField]];
+        case 'settings': return ['Settings', 'settings', ['BACK', settingsOptions[settingsRow].action, null],
+          [leaveSettings, editSetting, null]];
+        case 'edit': return ['Edit Presets', 'edit', ['BACK', 'EDIT', null],
+          [() => go('settings'), editPreset, null]];
+        case 'clock-alarm': return ['Clock Alarm', 'bell', ['BACK', 'SAVE', 'FIELD'],
+          [() => go('settings'), saveClockAlarm, nextField]];
+        case 'coffee': return ['Buy Me A Coffee', 'coffee', ['BACK', null, null], [() => go('settings'), null, null]];
+      }
+    }
+
+    function nextField() {
+      shift(timeField, 1, page === 'clock-alarm' ? alarmFields.length + 1 : timeFields.length, value => { timeField = value; });
+    }
+
+    // QR module rows for https://buymeacoffee.com/georgiosnikitas, with an SVG quiet zone.
+    const coffeeQr = `1fcd9f7f 104e3941 175d425d 175cc85d 17575f5d 105b7041
+      1fd5557f 001a2300 17c7ce7c 098f1ef1 0ce02930 1618512a
+      12c6c80c 13af57f1 1ed2b9bc 1ca84102 0c59382c 123497f5
+      17d2f0b4 16179372 174849f7 00141d1f 1fc03b5c 105c6312
+      175109f7 1753512f 17537efe 1048954a 1fdf2a54`.split(/\s+/).map((row, y) => {
+        const bits = parseInt(row, 16);
+        return Array.from({ length: 29 }, (_, x) => bits & (1 << (28 - x)) ? `M${x + 4} ${y + 4}h1v1h-1z` : '').join('');
+      }).join('');
+
+    function menuMarkup() {
+      switch (page) {
+        case 'presets':
+          return `<div class="menu">${editablePresets.map((name, i) => {
+            const duration = durationText(prefs.presetSeconds[i]);
+            return `<button type="button" class="tile${selected(i === preset)}" data-choice="${i}" aria-pressed="${i === preset}">
+              <span class="preset-name">${iconMarkup(presetIcons[i])}${titleCase(name)}</span><strong${duration.length > 7 ? ' class="long-duration"' : ''}>${duration}</strong></button>`;
+          }).join('')}</div>`;
+        case 'settings': {
+          const values = {
+            theme: prefs.theme,
+            timeZone: zoneName(prefs.timeZone),
+            seconds: prefs.seconds ? 'On ●' : '○ Off',
+            clockAlarm: prefs.clockAlarm ? alarmTime(prefs.clockAlarm.minute) : 'Off',
+            presets: 'Edit ›',
+            alert: prefs.alert,
+            coffee: '›'
+          };
+          return `<div class="settings">${settingsOptions.map(({ key, label, icon }, i) =>
+            `<button type="button" class="row${selected(i === settingsRow)}" data-choice="${i}">
+              <span class="setting-name">${iconMarkup(icon)}${label}</span><span${key === 'seconds' ? ' class="toggle"' : ''}>${titleCase(values[key])}</span></button>`
+          ).join('')}</div>`;
+        }
+        case 'edit':
+          return `<div class="edit-list">${editablePresets.map((name, i) =>
+            `<button type="button" class="row${selected(i === editRow)}" data-choice="${i}">
+              <span class="setting-name">${iconMarkup(presetIcons[i])}${titleCase(name)}</span>
+              <span>${durationText(prefs.presetSeconds[i])} ›</span></button>`
+          ).join('')}</div>`;
+        case 'preset-duration':
+        case 'clock-alarm':
+        case 'custom': {
+          const isAlarm = page === 'clock-alarm';
+          const [h, m, s = 0] = timeValues;
+          const fields = isAlarm ? alarmFields : timeFields;
+          return `<div class="custom${isAlarm ? ' alarm-editor' : ''}"${isAlarm ? ` data-enabled="${alarmEnabled}"` : ''}><div class="wheels">${timeValues.map((value, i) => {
+            const [short, label, size] = fields[i];
+            return `${i ? '<span aria-hidden="true">:</span>' : ''}<div class="field">
+              <div class="wheel${selected(i === timeField)}" role="group" aria-label="${label}">
+                <button type="button" data-choice="${i}" data-step="1" aria-label="Increase ${label.toLowerCase()}">${pad(wrap(value + 1, size))}</button>
+                <button type="button" class="wheel-current" data-choice="${i}" aria-label="${label}: ${pad(value)}" aria-pressed="${i === timeField}">${pad(value)}</button>
+                <button type="button" data-choice="${i}" data-step="-1" aria-label="Decrease ${label.toLowerCase()}">${pad(wrap(value - 1, size))}</button>
+              </div>${titleCase(short)}</div>`;
+          }).join('')}</div>${isAlarm ?
+            `<button type="button" class="row alarm-switch${selected(timeField === alarmFields.length)}" role="switch" data-choice="${alarmFields.length}" aria-checked="${alarmEnabled}">
+                <span class="setting-name">${iconMarkup(alarmEnabled ? 'bell' : 'bellOff')}Alarm</span>
+                <span class="state">${alarmEnabled ? 'On' : 'Off'}<span class="switch" aria-hidden="true"></span></span>
+              </button>
+              <div class="alarm-hint" aria-live="polite">${alarmEnabled ?
+                `Daily At <strong>${alarmTime(h * 60 + m)}</strong> · Rings In <strong>${alarmEta(h * 60 + m)}</strong>` : 'Alarm Off'}</div>` :
+            `<div class="session-summary">${timeError ? 'Set A Duration Above Zero' : durationText(h * 3600 + m * 60 + s)}</div>`}</div>`;
+        }
+        case 'coffee':
+          return `<div class="coffee-screen">
+            <div class="coffee-card">
+              <div class="coffee-copy"><svg class="coffee-art" viewBox="0 0 120 90" aria-hidden="true">
+                <circle cx="60" cy="44" r="38" fill="var(--panel)" stroke="var(--line)"/>
+                <path d="M29 73h62M41 48h34v10a13 13 0 0 1-13 13h-8a13 13 0 0 1-13-13z" fill="var(--accent)" stroke="var(--focus)" stroke-width="2" stroke-linecap="round"/>
+                <path d="M75 51h6a6 6 0 0 1 0 12h-6" fill="none" stroke="var(--accent)" stroke-width="3"/>
+                <path class="steam" d="M51 42q-6-5 0-9t0-9M62 42q-6-5 0-9t0-9" fill="none" stroke="var(--cool)" stroke-width="3" stroke-linecap="round"/>
+                <path d="M84 28q-5-5-8-1t8 11q11-7 8-11t-8 1z" fill="var(--rose)"/>
+                <path d="M29 28v9m-4.5-4.5h9M94 46v8m-4-4h8" stroke="var(--focus)" stroke-width="2" stroke-linecap="round"/>
+              </svg><strong>Fuel The Focus</strong><p>Enjoying TuftPulse? A Coffee Helps Keep It Going.</p></div>
+              <figure class="coffee-code"><svg viewBox="0 0 37 37" shape-rendering="crispEdges" role="img" aria-label="QR code for https://buymeacoffee.com/georgiosnikitas">
+                <path fill="#fff" d="M0 0h37v37H0z"/><path fill="#000" d="${coffeeQr}"/>
+              </svg><figcaption>Scan To Buy A Coffee</figcaption></figure>
+            </div>
+            <a class="coffee-url" href="https://buymeacoffee.com/georgiosnikitas" target="_blank" rel="noopener noreferrer">https://buymeacoffee.com/georgiosnikitas</a>
+          </div>`;
+        default:
+          return dialMarkup();
+      }
+    }
+
+    function activateChoice(index, step) {
+      switch (page) {
+        case 'presets': preset = index; break;
+        case 'settings': settingsRow = index; editSetting(); return;
+        case 'edit': editRow = index; editPreset(); return;
+        case 'preset-duration':
+        case 'clock-alarm':
+        case 'custom':
+          timeField = index;
+          if (step) { adjust(step); return; }
+          break;
+      }
+      render();
+    }
+
+    function hasArrows() {
+      return ['presets', 'settings', 'edit', 'custom', 'preset-duration', 'clock-alarm'].includes(page);
+    }
+
+    function updateAlarm(now) {
+      const clockRinging = now < clockAlarmEndsAt;
+      scene.dataset.clockAlarm = clockRinging ? 'ringing' : 'off';
+      scene.toggleAttribute('data-completion-alarm', page === 'done' && now < (session?.completionEndsAt ?? 0));
+      scene.dataset.alert = clockRinging ? (prefs.alert === 'steady' ? 'steady' : 'pulse') :
+        now < alarmEndsAt ? prefs.alert : 'off';
+    }
+
+    function render(entering = false) {
+      const focused = content.contains(document.activeElement) ? document.activeElement.dataset : {};
+      const [heading, icon, labels] = controlState();
+      screenName.textContent = heading;
+      screenIcon.setAttribute('d', icons[icon]);
+      document.documentElement.dataset.theme = prefs.theme;
+      updateAlarm(Date.now());
+      const actions = {
+        SETTINGS: 'Settings', START: 'Start', CLOCK: 'Clock', TIMER: 'Timer',
+        SEC: 'Toggle seconds', PAUSE: 'Pause (hold to reset)', RESUME: 'Resume (hold to reset)',
+        PRESET: 'Presets', RESTART: 'Restart session',
+        FIELD: 'Next time field', BACK: 'Back', EDIT: 'Edit setting', SAVE: 'Save',
+        'NEXT PRESET': 'Next preset', CANCEL: 'Cancel', OPEN: 'Open setting', TOGGLE: 'Toggle seconds setting',
+        CHANGE: settingsOptions[settingsRow].key === 'timeZone' ? 'Change time zone' : 'Change LED alarm',
+        SWITCH: 'Switch theme', 'TURN OFF': 'Turn off clock alarm'
+      };
+      softkeys.forEach((button, i) => {
+        const label = labels[i];
+        button.hidden = label === null;
+        button.disabled = label === null;
+        button.textContent = label === null ? '' : titleCase(label);
+        button.setAttribute('aria-label', label === null ? 'Unavailable' : titleCase(label === 'EDIT' ? 'Edit selected preset' : actions[label]));
+        if (page === 'timer' && i === 1) {
+          button.append(' · Hold To Reset');
+        }
+      });
+      hardware.forEach(button => {
+        const key = button.dataset.key;
+        const index = 'abc'.indexOf(key);
+        button.disabled = index < 0 ? !hasArrows() : labels[index] === null;
+        button.setAttribute('aria-label', index < 0 ? `Device ${key}` : `Device ${titleCase(key)}: ${softkeys[index].getAttribute('aria-label')}`);
+      });
+      arrows.forEach(button => {
+        button.hidden = page === 'coffee';
+        button.disabled = !hasArrows();
+        const up = button.dataset.key === 'up';
+        const editing = page === 'preset-duration' || page === 'custom' || page === 'clock-alarm';
+        button.setAttribute('aria-label', editing ? (up ? 'Increase' : 'Decrease') : (up ? 'Previous option' : 'Next option'));
+      });
+      content.innerHTML = menuMarkup();
+      content.classList.toggle('enter', entering);
+      if (focused.choice !== undefined) {
+        const step = focused.step === undefined ? ':not([data-step])' : `[data-step="${focused.step}"]`;
+        const choice = !entering && content.querySelector(`[data-choice="${focused.choice}"]${step}`);
+        (choice || title).focus();
+      }
+      updateDial(Date.now());
+    }
+
+    function updateDial(now) {
+      const dial = content.querySelector('.dial');
+      if (!dial) return;
+      const clock = page === 'clock';
+      const done = page === 'done';
+      const simple = !clock && !done && !prefs.seconds;
+      const remaining = clock || done ? 0 : Math.ceil((session.deadline === null ? session.remaining : Math.max(0, session.deadline - now)) / 1000);
+      const frame = clock ? Math.floor(now / 1000) : remaining;
+      if (dial.dataset.frame === String(frame)) return;
+      dial.dataset.frame = frame;
+      const parts = clock ? clockParts(now) : null;
+      const sweep = done ? 360 : clock ? Number(parts.second) * 6 : remaining / session.duration * 360;
+      const cycleColors = ['--accent', '--rose', '--cool', '--focus', '--accent'];
+      const colorPosition = Math.min(sweep, 359.999999);
+      const colorSegment = Math.min(3, Math.floor(colorPosition / 90));
+      const colorProgress = (colorPosition - colorSegment * 90) / 90 * 100;
+      const cycleColor = colorProgress < .000001 ? `var(${cycleColors[colorSegment]})` :
+        colorProgress > 99.999999 ? `var(${cycleColors[colorSegment + 1]})` :
+          `color-mix(in srgb, var(${cycleColors[colorSegment]}), var(${cycleColors[colorSegment + 1]}) ${colorProgress}%)`;
+      dial.style.setProperty('--cycle-color', cycleColor);
+      const wraparound = clock && sweep < Number(dial.dataset.sweep ?? sweep);
+      dial.style.transition = wraparound ? 'none' : '';
+      dial.style.setProperty('--sweep', `${sweep}deg`);
+      dial.dataset.sweep = sweep;
+      dial.toggleAttribute('data-empty', sweep === 0);
+      dial.toggleAttribute('data-simple', simple);
+      dial.toggleAttribute('data-done', done);
+      dial.toggleAttribute('data-paused', page === 'timer' && session.deadline === null);
+      const fields = {
+        date: clock ? titleCase(`${parts.weekday} ${parts.day} ${parts.month}`) :
+          done ? '' : titleCase(`${session.label} · ${durationText(session.duration)}`),
+        value: clock ? `${parts.hour}:${parts.minute}` : simple ? Math.ceil(remaining / 60) : timeText(remaining),
+        seconds: clock && prefs.seconds ? `:${parts.second}` : '',
+        caption: simple ? 'Min Left' : '',
+        reward: done ? `+${durationText(session.duration)} ${titleCase(session.label)}` : ''
+      };
+      for (const [name, value] of Object.entries(fields)) {
+        const element = dial.querySelector(`.${name}`);
+        if (element.textContent !== String(value)) element.textContent = value;
+        element.hidden = value === '';
+      }
+      dial.querySelector('.indicator').hidden = clock || done || dial.hasAttribute('data-paused');
+    }
+
+    function tick() {
+      const now = Date.now();
+      if (session && session.deadline !== null && now >= session.deadline) {
+        alarmEndsAt = session.deadline + alarmDurationMs;
+        session.completionEndsAt = session.deadline + alarmDurationMs;
+        session.deadline = null;
+        session.remaining = 0;
+        announcement.textContent = `${session.label} session complete.`;
+        if (!['settings', 'edit', 'preset-duration', 'clock-alarm', 'coffee'].includes(page)) go('done');
+      } else {
+        updateDial(now);
+      }
+      if (prefs.clockAlarm) {
+        const parts = clockParts(now);
+        const day = clockDay(parts);
+        if (clockMinute(parts) === prefs.clockAlarm.minute && day !== prefs.clockAlarm.lastDay) {
+          prefs.clockAlarm.lastDay = day;
+          savePreferences();
+          clockAlarmEndsAt = now + alarmDurationMs;
+          announcement.textContent = `Clock alarm: ${alarmTime(prefs.clockAlarm.minute)}.`;
+        }
+      }
+      updateAlarm(now);
+    }
+
+    function press(key) {
+      const before = page;
+      tick();
+      if (page !== before) return;
+      if (key === 'up' || key === 'down') {
+        if (hasArrows()) arrowAction(key === 'up' ? -1 : 1);
+      } else {
+        controlState()[3]['abc'.indexOf(key)]?.();
+      }
+    }
+
+    function releaseTimerButton(hold, time) {
+      tick();
+      if (page !== 'timer' || session !== hold.session) return;
+      if (time - hold.time >= resetHoldMs) {
+        announcement.textContent = 'Timer reset.';
+        endSession();
+      } else {
+        togglePause();
+      }
+    }
+
+    for (const button of [...softkeys, ...arrows, ...hardware]) {
+      let pointerHold = null;
+      if (button.dataset.key === 'b') {
+        button.addEventListener('pointerdown', event => {
+          if (event.isPrimary && event.button === 0) {
+            pointerHold = page === 'timer' ? { time: event.timeStamp, session } : null;
+          }
+        });
+        button.addEventListener('pointercancel', () => { pointerHold = null; });
+      }
+      button.addEventListener('click', event => {
+        if (event.detail > 0 && pointerHold) {
+          const hold = pointerHold;
+          pointerHold = null;
+          releaseTimerButton(hold, event.timeStamp);
+        } else {
+          press(button.dataset.key);
+        }
+      });
+    }
+    content.addEventListener('click', event => {
+      const choice = event.target.closest('[data-choice]');
+      if (choice) activateChoice(Number(choice.dataset.choice), Number(choice.dataset.step ?? 0));
+    });
+    document.addEventListener('keydown', event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      const name = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      const nativeB = (name === ' ' || name === 'Enter') && event.target.matches?.('button[data-key="b"]');
+      if (page === 'timer' && (name === 'b' || nativeB)) {
+        event.preventDefault();
+        if (!event.repeat) keyHold = { name, target: nativeB ? event.target : null, time: event.timeStamp, session };
+        return;
+      }
+      const key = { ArrowUp: 'up', ArrowDown: 'down', a: 'a', b: 'b', c: 'c' }[name];
+      if (!key) return;
+      event.preventDefault();
+      if (!event.repeat || key === 'up' || key === 'down') press(key);
+    });
+    document.addEventListener('keyup', event => {
+      const name = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      if (keyHold?.name !== name) return;
+      event.preventDefault();
+      const hold = keyHold;
+      keyHold = null;
+      if (!hold.target || hold.target === event.target) releaseTimerButton(hold, event.timeStamp);
+    });
+    window.addEventListener('blur', () => { keyHold = null; });
+    document.addEventListener('visibilitychange', tick);
+    render();
+    setInterval(tick, 200);
+  </script>
+</body>
+</html>
