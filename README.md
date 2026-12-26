@@ -1,5 +1,15 @@
 # TuftPulse
 
+[![CI workflow status on main](https://github.com/georgiosnikitas/tuftpulse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/georgiosnikitas/tuftpulse/actions/workflows/ci.yml)
+[![CodeQL workflow status on main](https://github.com/georgiosnikitas/tuftpulse/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/georgiosnikitas/tuftpulse/actions/workflows/codeql.yml)
+[![Advanced Security enabled](https://img.shields.io/badge/Advanced%20Security-enabled-brightgreen)](https://github.com/georgiosnikitas/tuftpulse/security)
+[![Release workflow status](https://github.com/georgiosnikitas/tuftpulse/actions/workflows/release.yml/badge.svg?event=push)](https://github.com/georgiosnikitas/tuftpulse/actions/workflows/release.yml)
+[![Tests: unittest and MicroPython smoke test](https://img.shields.io/badge/Tests-unittest%20%2B%20MicroPython-blue)](tests/)
+[![Hardware: Pimoroni Badgeware Tufty 2350](https://img.shields.io/badge/Hardware-Pimoroni%20Badgeware%20Tufty%202350-c51a4a)](https://shop.pimoroni.com/products/tufty-2350)
+[![Programming language: Python (MicroPython)](https://img.shields.io/badge/Programming%20language-Python%20%28MicroPython%29-3776ab)](tuftpulse/)
+[![Demo: HTML and JavaScript](https://img.shields.io/badge/Demo-HTML%20%2B%20JavaScript-e34f26)](demo/)
+[![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/georgiosnikitas)
+
 TuftPulse is a clock and focus countdown for the Pimoroni Tufty 2350. The
 interactive browser reference is in `demo/`; the device app is in
 `tuftpulse/`.
@@ -8,8 +18,10 @@ interactive browser reference is in `demo/`; the device app is in
 
 1. Install [Badgeware](https://badgewa.re/) v3 on the Tufty 2350.
 2. Connect the badge over USB and double-tap RESET to mount its drive.
-3. Copy the `tuftpulse` folder from this repository into the badge's
-   `/apps` folder, preserving the files inside it.
+3. Copy the `tuftpulse` folder into the badge's `/apps` folder, preserving the
+   files inside it. Get the folder by unzipping `tuftpulse-<tag>.zip` from the
+   [latest release](https://github.com/georgiosnikitas/tuftpulse/releases/latest),
+   or take it from a clone of this repository.
 4. Eject the drive, reset the badge and launch **Tuftpulse** from the menu.
    HOME returns to the Badgeware launcher.
 
@@ -67,3 +79,16 @@ micropython tests/micropython_smoke.py
 The first command tests the model, storage, hardware controller and mocked
 renderer. The second runs the app modules and screen paths in a local
 MicroPython interpreter; neither replaces testing on the physical badge.
+
+## Continuous integration and releases
+
+| Workflow | Runs on | What it does |
+| --- | --- | --- |
+| [ci.yml](.github/workflows/ci.yml) | Pushes to `main`, pull requests | The unit tests on Python 3.10 and 3.15 and the MicroPython smoke test; dependency review on pull requests. |
+| [codeql.yml](.github/workflows/codeql.yml) | Pushes to `main`, pull requests, weekly | CodeQL code scanning of Python, JavaScript and the workflows with the `security-and-quality` queries. Results appear under **Security → Code scanning**. |
+| [release.yml](.github/workflows/release.yml) | Tags `vX.Y.Z`, or run manually on a tag | Runs both workflows above, then publishes `tuftpulse-<tag>.zip` (the `tuftpulse` folder, ready to copy into the badge's `apps` folder), its SHA-256 checksum and a build-provenance attestation as a GitHub release. |
+
+Dependabot proposes updates to the workflow actions weekly.
+
+To release, tag and push: `git tag -a v1.0.0 -m "TuftPulse v1.0.0" && git push origin v1.0.0`.
+Check a download with `gh attestation verify tuftpulse-v1.0.0.zip --repo georgiosnikitas/tuftpulse`.
