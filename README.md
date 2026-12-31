@@ -1,4 +1,4 @@
-# TuftPulse for the Tufty 2350
+# Tuftpulse for the Tufty 2350
 
 [![CI workflow status on main](https://github.com/georgiosnikitas/tuftpulse/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/georgiosnikitas/tuftpulse/actions/workflows/ci.yml)
 [![CodeQL workflow status on main](https://github.com/georgiosnikitas/tuftpulse/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/georgiosnikitas/tuftpulse/actions/workflows/codeql.yml)
@@ -12,7 +12,7 @@
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-support-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/georgiosnikitas)
 
 <p align="center">
-  <img src="docs/screenshot.jpg" width="640" alt="TuftPulse counting down a Focus session at 30:47 on a Tufty 2350, shown in the browser demo">
+  <img src="docs/screenshot.jpg" width="640" alt="Tuftpulse counting down a Focus session at 30:47 on a Tufty 2350, shown in the browser demo">
   <br>
   <sub>A running Focus countdown, captured from the <a href="demo/index.html">browser demo</a>.</sub>
 </p>
@@ -63,7 +63,7 @@ A clock and a focus countdown for the [Pimoroni Tufty 2350](https://github.com/p
 ## Good to know
 
 - **Clock source.** Set or sync the badge clock first. Device Local shows it as is. UTC and the fixed UTC offsets assume it is set to UTC, as after Badgeware's NTP sync, and they do not follow daylight saving time.
-- **The app must be open.** The countdown and the daily alarm run only while TuftPulse is open and the badge is awake. A running countdown is not restored after you leave the app or reset the badge.
+- **The app must be open.** The countdown and the daily alarm run only while Tuftpulse is open and the badge is awake. A running countdown is not restored after you leave the app or reset the badge.
 - **LEDs and sound.** The four rear LEDs are white and there is no sound. The Clock Alarm always lights them, pulsing unless Led Alarm is Steady.
 - **Demo and device.** The badge app is a separate redraw of the demo for the 320×240 screen, so its fonts, icons and animations are close to the screenshot but not pixel-identical.
 
@@ -102,7 +102,7 @@ The launcher icon must stay a 24×24 PNG stored in a single `IDAT` chunk, or the
 Dependabot updates the workflow actions weekly. To release, push a tag. To check a download, use the GitHub CLI:
 
 ```sh
-git tag -a vX.Y.Z -m "TuftPulse vX.Y.Z" && git push origin vX.Y.Z
+git tag -a vX.Y.Z -m "Tuftpulse vX.Y.Z" && git push origin vX.Y.Z
 gh attestation verify tuftpulse-vX.Y.Z.zip --repo georgiosnikitas/tuftpulse
 ```
 
