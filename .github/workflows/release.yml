@@ -64,7 +64,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           mkdir dist
-          zip -r -X "dist/tuftpulse-${TAG}.zip" tuftpulse LICENSE -x '*/__pycache__/*' '*.pyc' '*/.DS_Store'
+          zip -r -X "dist/tuftpulse-${TAG}.zip" TuftPulse LICENSE -x '*/__pycache__/*' '*.pyc' '*/.DS_Store'
           (cd dist && sha256sum "tuftpulse-${TAG}.zip" > "tuftpulse-${TAG}.zip.sha256")
           unzip -l "dist/tuftpulse-${TAG}.zip"
 

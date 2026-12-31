@@ -11,7 +11,7 @@ import zlib
 from unittest.mock import patch
 
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tuftpulse"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "TuftPulse"))
 
 from tuftpulse_device import DeviceController
 from tuftpulse_model import (
@@ -540,7 +540,7 @@ class DeviceTests(unittest.TestCase):
             "BUTTON_A": "a", "BUTTON_B": "b", "BUTTON_C": "c",
             "BUTTON_UP": "up", "BUTTON_DOWN": "down",
         }
-        entrypoint = os.path.join(os.path.dirname(__file__), "..", "tuftpulse",
+        entrypoint = os.path.join(os.path.dirname(__file__), "..", "TuftPulse",
                                   "__init__.py")
         result = runpy.run_path(entrypoint, init_globals=globals_)
         self.assertEqual(self.badge.display_mode, 3)
@@ -623,7 +623,7 @@ class DeviceTests(unittest.TestCase):
         # The stock menu decodes every app icon at boot, and the badge's PNG
         # decoder rejects a small PNG split over several IDAT chunks, which
         # stops the menu from starting.
-        path = os.path.join(os.path.dirname(__file__), "..", "tuftpulse", "icon.png")
+        path = os.path.join(os.path.dirname(__file__), "..", "TuftPulse", "icon.png")
         with open(path, "rb") as icon:
             data = icon.read()
         self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")

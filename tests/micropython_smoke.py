@@ -1,6 +1,6 @@
 import sys
 
-sys.path.insert(0, "tuftpulse")
+sys.path.insert(0, "TuftPulse")
 
 from tuftpulse_model import App
 from tuftpulse_ui import Renderer
