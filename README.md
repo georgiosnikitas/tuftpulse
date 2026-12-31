@@ -96,7 +96,7 @@ The launcher icon must stay a 24×24 PNG stored in a single `IDAT` chunk, or the
 | Workflow | Runs on | What it does |
 | --- | --- | --- |
 | [ci.yml](.github/workflows/ci.yml) | Pushes to `main`, pull requests | The unit tests on Python 3.10 and 3.15, the MicroPython smoke test, and a dependency review on pull requests. |
-| [codeql.yml](.github/workflows/codeql.yml) | Pushes to `main`, pull requests, weekly | CodeQL `security-and-quality` scan of Python, JavaScript and the workflows. Results appear under **Security → Code scanning**. |
+| [codeql.yml](.github/workflows/codeql.yml) | Pushes to `main`, pull requests | CodeQL `security-and-quality` scan of Python, JavaScript and the workflows. Results appear under **Security → Code scanning**. |
 | [release.yml](.github/workflows/release.yml) | Tags `vX.Y.Z`, or a manual run on a tag | Runs both workflows above, then publishes `tuftpulse-<tag>.zip` (the `tuftpulse` folder and `LICENSE`), its SHA-256 checksum and a build-provenance attestation as a GitHub release. |
 
 Dependabot updates the workflow actions weekly. To release, push a tag. To check a download, use the GitHub CLI:
